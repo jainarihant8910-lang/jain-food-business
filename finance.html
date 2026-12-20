@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173d2d">
+  <title>Jain Tiffin Finance | Jain Family Foods</title>
+  <link rel="stylesheet" href="finance.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="finance.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">J</span><span>JAIN TIFFIN<small>FINANCE DESK</small></span></a>
+    <div class="top-actions"><span id="user-label"></span><button id="signout" class="btn btn-ghost" hidden>Sign out</button></div>
+  </header>
+  <main class="shell">
+    <section id="login-panel" class="login-card">
+      <p class="eyebrow">PRIVATE FAMILY ACCESS</p>
+      <h1>Business finances,<br>in one place.</h1>
+      <p class="muted">Sign in with an authorised Jain Tiffin family account.</p>
+      <form id="login-form" class="stack">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <p id="login-message" class="message" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="app-panel" hidden>
+      <div class="page-heading"><div><p class="eyebrow">JAIN TIFFIN · PRIVATE FINANCE</p><h1>Business overview</h1><p class="muted">Track occasional individual and bulk orders, collections, expenses and unpaid balances.</p></div><button class="btn btn-primary" id="quick-order">＋ New order</button></div>
+      <div class="metric-grid">
+        <article class="metric"><span>Completed sales</span><strong id="metric-sales">₹0</strong><small>Delivered orders</small></article>
+        <article class="metric"><span>Money collected</span><strong id="metric-collected">₹0</strong><small>Recorded payments less refunds</small></article>
+        <article class="metric"><span>Outstanding dues</span><strong id="metric-dues">₹0</strong><small>Unpaid order balances</small></article>
+        <article class="metric"><span>Business expenses</span><strong id="metric-expenses">₹0</strong><small>General + order-wise</small></article>
+      </div>
+      <div class="summary-strip"><div><span>Estimated operating profit</span><strong id="metric-profit">₹0</strong></div><div><span>Open recovery cases</span><strong id="metric-recovery">0</strong></div><div><span>Orders recorded</span><strong id="metric-orders">0</strong></div></div>
+
+      <nav class="tabs" aria-label="Finance sections">
+        <button class="tab active" data-tab="orders">Orders</button><button class="tab" data-tab="customers">Customers</button><button class="tab" data-tab="payments">Payments & dues</button><button class="tab" data-tab="expenses">Expenses</button><button class="tab" data-tab="recovery">Recovery</button><button class="tab" data-tab="reports">Reports</button>
+      </nav>
+
+      <section class="panel tab-panel" id="panel-orders">
+        <div class="panel-head"><div><h2>Orders</h2><p class="muted">Individual and bulk food orders.</p></div><button class="btn btn-primary" data-open="order-dialog">＋ Add order</button></div>
+        <div class="toolbar"><input id="order-search" placeholder="Search order or customer"><select id="order-filter"><option value="all">All statuses</option><option>Pending</option><option>Confirmed</option><option>Preparing</option><option>Delivered</option><option>Cancelled</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Type</th><th>Date</th><th>Order total</th><th>Paid</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="orders-table"></tbody></table></div>
+      </section>
+
+      <section class="panel tab-panel" id="panel-customers" hidden>
+        <div class="panel-head"><div><h2>Customers</h2><p class="muted">No subscription or recurring billing required.</p></div><button class="btn btn-primary" data-open="customer-dialog">＋ Add customer</button></div>
+        <div class="toolbar"><input id="customer-search" placeholder="Search name or phone"></div>
+        <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Total billed</th><th>Outstanding</th><th></th></tr></thead><tbody id="customers-table"></tbody></table></div>
+      </section>
+
+      <section class="panel tab-panel" id="panel-payments" hidden>
+        <div class="panel-head"><div><h2>Payments & outstanding dues</h2><p class="muted">Record advances, partial payments and refunds.</p></div><button class="btn btn-primary" data-open="payment-dialog">＋ Record payment</button></div>
+        <div class="toolbar"><select id="due-filter"><option value="all">All balances</option><option value="due">Has outstanding balance</option><option value="refused">Refused</option><option value="disputed">Disputed</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Order total</th><th>Paid</th><th>Outstanding</th><th>Payment status</th><th></th></tr></thead><tbody id="dues-table"></tbody></table></div>
+        <h3 class="subheading">Recent payment entries</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Order</th><th>Type</th><th>Method</th><th>Amount</th><th>Note</th></tr></thead><tbody id="payments-table"></tbody></table></div>
+      </section>
+
+      <section class="panel tab-panel" id="panel-expenses" hidden>
+        <div class="panel-head"><div><h2>Expenses</h2><p class="muted">Record general business costs or link a cost to a specific order.</p></div><button class="btn btn-primary" data-open="expense-dialog">＋ Add expense</button></div>
+        <div class="toolbar"><select id="expense-filter"><option value="all">All expenses</option><option value="general">General expenses</option><option value="order">Order-wise expenses</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Linked order</th><th>Method</th><th>Amount</th></tr></thead><tbody id="expenses-table"></tbody></table></div>
+      </section>
+
+      <section class="panel tab-panel" id="panel-recovery" hidden>
+        <div class="panel-head"><div><h2>Payment recovery</h2><p class="muted">Document reminders, disputes and explicit refusal. Keep a respectful, factual record.</p></div></div>
+        <div class="notice">A refusal is not a write-off. Outstanding balances remain visible until paid, refunded, or formally written off by an owner.</div>
+        <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Outstanding</th><th>Status</th><th>Due date</th><th>Last follow-up</th><th></th></tr></thead><tbody id="recovery-table"></tbody></table></div>
+        <h3 class="subheading">Follow-up history</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer / order</th><th>Response</th><th>Notes</th><th>Next follow-up</th></tr></thead><tbody id="followups-table"></tbody></table></div>
+      </section>
+
+      <section class="panel tab-panel" id="panel-reports" hidden>
+        <div class="panel-head"><div><h2>Reports</h2><p class="muted">Filter by date and export the current financial records.</p></div><div class="button-row"><button class="btn btn-outline" id="export-csv">Export CSV</button><button class="btn btn-outline" id="print-report">Print / PDF</button></div></div>
+        <div class="toolbar"><label>From<input id="report-from" type="date"></label><label>To<input id="report-to" type="date"></label><button class="btn btn-outline" id="apply-report">Apply dates</button></div>
+        <div id="report-summary" class="report-grid"></div>
+        <div class="notice">Operating profit is an estimate based on delivered order sales less recorded expenses. It does not replace formal accounting or tax records.</div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="order-dialog"><form id="order-form" class="dialog-form"><div class="dialog-head"><h2 id="order-dialog-title">New order</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><input type="hidden" name="id"><div class="form-grid"><label>Customer<select name="customer_id" id="order-customer"><option value="">Walk-in / not saved</option></select></label><label>Order type<select name="order_type"><option value="individual">Individual</option><option value="bulk">Bulk</option></select></label><label>Order date<input name="order_date" type="date" required></label><label>Delivery date<input name="delivery_date" type="date"></label><label>Status<select name="status"><option>Pending</option><option>Confirmed</option><option>Preparing</option><option>Delivered</option><option>Cancelled</option></select></label><label>Payment due date<input name="payment_due_date" type="date"></label><label class="span-2">Items / description<textarea name="description" rows="2" placeholder="e.g. 50 meal boxes, 100 rotis" required></textarea></label><label>Order total (₹)<input name="total_amount" type="number" min="0" step="0.01" required></label><label>Notes<textarea name="notes" rows="2"></textarea></label></div><p class="muted small">For version 1, enter the total order value here. Itemised line items can be added in a later iteration.</p><div class="dialog-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save order</button></div><p class="message" id="order-message"></p></form></dialog>
+
+  <dialog id="customer-dialog"><form id="customer-form" class="dialog-form"><div class="dialog-head"><h2>Add customer</h2><button type="button" class="icon-btn" data-close>×</button></div><div class="form-grid"><label>Name<input name="name" required maxlength="120"></label><label>Phone<input name="phone" type="tel" maxlength="30"></label><label class="span-2">Address<textarea name="address" rows="2"></textarea></label><label class="span-2">Notes<textarea name="notes" rows="2"></textarea></label></div><div class="dialog-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save customer</button></div><p class="message" id="customer-message"></p></form></dialog>
+
+  <dialog id="payment-dialog"><form id="payment-form" class="dialog-form"><div class="dialog-head"><h2>Record payment</h2><button type="button" class="icon-btn" data-close>×</button></div><div class="form-grid"><label>Order<select name="order_id" id="payment-order" required></select></label><label>Entry type<select name="entry_type"><option value="payment">Payment received</option><option value="refund">Refund paid</option></select></label><label>Amount (₹)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Method<select name="method"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Other</option></select></label><label>Date<input name="paid_at" type="date" required></label><label>Reference<input name="reference" maxlength="120"></label><label class="span-2">Note<textarea name="note" rows="2"></textarea></label></div><div class="dialog-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save entry</button></div><p class="message" id="payment-message"></p></form></dialog>
+
+  <dialog id="expense-dialog"><form id="expense-form" class="dialog-form"><div class="dialog-head"><h2>Add expense</h2><button type="button" class="icon-btn" data-close>×</button></div><div class="form-grid"><label>Category<input name="category" list="expense-categories" required maxlength="80"><datalist id="expense-categories"><option>Groceries</option><option>Vegetables</option><option>Flour and rice</option><option>Oil and spices</option><option>Gas</option><option>Packaging</option><option>Delivery</option><option>Equipment</option><option>Electricity</option><option>Other</option></datalist></label><label>Amount (₹)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Expense date<input name="expense_date" type="date" required></label><label>Payment method<select name="method"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Other</option></select></label><label>Link to order (optional)<select name="order_id" id="expense-order"><option value="">General business expense</option></select></label><label>Description<input name="description" maxlength="200" required></label></div><div class="dialog-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save expense</button></div><p class="message" id="expense-message"></p></form></dialog>
+
+  <dialog id="recovery-dialog"><form id="recovery-form" class="dialog-form"><div class="dialog-head"><h2>Record payment follow-up</h2><button type="button" class="icon-btn" data-close>×</button></div><input type="hidden" name="order_id"><div class="form-grid"><label>Response<select name="response"><option value="reminded">Reminder sent</option><option value="agreed">Customer agreed to pay</option><option value="no_response">No response</option><option value="refused">Customer refused</option><option value="disputed">Customer disputes amount</option></select></label><label>Follow-up date<input name="followup_date" type="date" required></label><label>Next follow-up<input name="next_followup_date" type="date"></label><label class="span-2">Notes<textarea name="notes" rows="3" placeholder="Record only factual details of the conversation." ></textarea></label></div><div class="dialog-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save follow-up</button></div><p class="message" id="recovery-message"></p></form></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
