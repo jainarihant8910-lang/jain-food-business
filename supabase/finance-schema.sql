@@ -198,7 +198,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['customers','orders','order_items','payments','expenses','payment_followups','payment_disputes'] loop
-    execute format('drop policy if exists "Finance members access %I" on public.%I',t,t);
+    execute format('drop policy if exists "Finance members access %I" on public.%I',t,t);\n    execute format('drop policy if exists "Finance members read %I" on public.%I',t,t);\n    execute format('drop policy if exists "Finance editors insert %I" on public.%I',t,t);\n    execute format('drop policy if exists "Finance editors update %I" on public.%I',t,t);\n    execute format('drop policy if exists "Finance owners delete %I" on public.%I',t,t);
     execute format('create policy "Finance members read %I" on public.%I for select to authenticated using (public.is_tiffin_finance_member())',t,t);
     execute format('create policy "Finance editors insert %I" on public.%I for insert to authenticated with check (public.can_write_tiffin_finance())',t,t);
     execute format('create policy "Finance editors update %I" on public.%I for update to authenticated using (public.can_write_tiffin_finance()) with check (public.can_write_tiffin_finance())',t,t);
@@ -207,7 +207,7 @@ begin
 end $$;
 
 drop policy if exists "Owner manages writeoffs" on public.writeoffs;
-create policy "Owner views writeoffs" on public.writeoffs for select to authenticated
+drop policy if exists "Owner views writeoffs" on public.writeoffs;\ncreate policy "Owner views writeoffs" on public.writeoffs for select to authenticated
 using (public.is_tiffin_finance_member());
 drop policy if exists "Owner inserts writeoffs" on public.writeoffs;\ncreate policy "Owner inserts writeoffs" on public.writeoffs for insert to authenticated
 with check (public.is_tiffin_finance_owner() and approved_by = auth.uid());
