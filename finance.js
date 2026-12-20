@@ -15,7 +15,7 @@
   const orderCode = (o) => o.order_number || "JT-"+String(o.id).slice(0,6).toUpperCase();
   const orderPaid = (id) => state.payments.filter(p=>p.order_id===id).reduce((sum,p)=>sum+(p.entry_type==="refund"?-Number(p.amount):Number(p.amount)),0);
   const orderDue = (o) => Math.max(0,Number(o.total_amount)-orderPaid(o.id));
-  const orderStatus = (o) => { if(o.status==="Cancelled") return "Cancelled"; const due=orderDue(o); if(due<=0.009) return "Paid"; if(state.followups.some(f=>f.order_id===o.id&&f.response==="refused")) return "Refused"; if(state.followups.some(f=>f.order_id===o.id&&f.response==="disputed")) return "Disputed"; if(o.payment_due_date&&o.payment_due_date<today()) return "Overdue"; if(orderPaid(o.id)>0) return "Partial"; return "Unpaid"; };
+  const orderStatus = (o) => { if(o.status==="Cancelled") return "Cancelled"; const due=orderDue(o); if(due<=0.009) return "Paid"; const latest=state.followups.filter(f=>f.order_id===o.id).sort((a,b)=>String(b.followup_date).localeCompare(String(a.followup_date))||String(b.created_at).localeCompare(String(a.created_at)))[0]; if(latest?.response==="refused") return "Refused"; if(latest?.response==="disputed") return "Disputed"; if(o.payment_due_date&&o.payment_due_date<today()) return "Overdue"; if(orderPaid(o.id)>0) return "Partial"; return "Unpaid"; };
   async function loadAll(){
     const tables=["customers","orders","payments","expenses","payment_followups"];
     const results=await Promise.all(tables.map(t=>db.from(t).select("*").order(t==="orders"?"order_date":t==="expenses"?"expense_date":t==="payments"?"paid_at":t==="payment_followups"?"followup_date":"created_at",{ascending:false})));
