@@ -19,6 +19,17 @@ set search_path = public set row_security = off as $$
   );
 $$;
 
+create or replace function public.can_write_tiffin_finance()
+returns boolean language sql stable security definer
+set search_path = public set row_security = off as $
+  select exists (
+    select 1 from public.finance_members fm
+    where fm.user_id = auth.uid() and fm.role in ('owner','manager','staff')
+  ) or exists (
+    select 1 from public.store_admins sa where sa.user_id = auth.uid() and sa.business in ('tiffin','shared')
+  );
+$;
+
 create or replace function public.is_tiffin_finance_owner()
 returns boolean language sql stable security definer
 set search_path = public set row_security = off as $$
@@ -32,7 +43,7 @@ $$;
 revoke all on function public.is_tiffin_finance_member() from public, anon;
 revoke all on function public.is_tiffin_finance_owner() from public, anon;
 grant execute on function public.is_tiffin_finance_member() to authenticated;
-grant execute on function public.is_tiffin_finance_owner() to authenticated;
+grant execute on function public.is_tiffin_finance_owner() to authenticated;\nrevoke all on function public.can_write_tiffin_finance() from public, anon;\ngrant execute on function public.can_write_tiffin_finance() to authenticated;
 
 create table if not exists public.customers (
   id uuid primary key default gen_random_uuid(),
@@ -175,6 +186,10 @@ grant select,insert,update,delete on public.customers,public.orders,public.order
 grant select,insert on public.writeoffs,public.finance_audit_logs to authenticated;
 grant usage,select on all sequences in schema public to authenticated;
 
+drop policy if exists "Members can view finance membership" on public.finance_members;
+create policy "Members can view finance membership" on public.finance_members
+for select to authenticated using (public.is_tiffin_finance_member());
+
 drop policy if exists "Owner manages finance members" on public.finance_members;
 create policy "Owner manages finance members" on public.finance_members for all to authenticated
 using (public.is_tiffin_finance_owner()) with check (public.is_tiffin_finance_owner());
@@ -184,20 +199,25 @@ declare t text;
 begin
   foreach t in array array['customers','orders','order_items','payments','expenses','payment_followups','payment_disputes'] loop
     execute format('drop policy if exists "Finance members access %I" on public.%I',t,t);
-    execute format('create policy "Finance members access %I" on public.%I for all to authenticated using (public.is_tiffin_finance_member()) with check (public.is_tiffin_finance_member())',t,t);
+    execute format('create policy "Finance members read %I" on public.%I for select to authenticated using (public.is_tiffin_finance_member())',t,t);
+    execute format('create policy "Finance editors insert %I" on public.%I for insert to authenticated with check (public.can_write_tiffin_finance())',t,t);
+    execute format('create policy "Finance editors update %I" on public.%I for update to authenticated using (public.can_write_tiffin_finance()) with check (public.can_write_tiffin_finance())',t,t);
+    execute format('create policy "Finance owners delete %I" on public.%I for delete to authenticated using (public.is_tiffin_finance_owner())',t,t);
   end loop;
 end $$;
 
 drop policy if exists "Owner manages writeoffs" on public.writeoffs;
-create policy "Owner manages writeoffs" on public.writeoffs for all to authenticated
-using (public.is_tiffin_finance_owner()) with check (public.is_tiffin_finance_owner());
+create policy "Owner views writeoffs" on public.writeoffs for select to authenticated
+using (public.is_tiffin_finance_member());
+create policy "Owner inserts writeoffs" on public.writeoffs for insert to authenticated
+with check (public.is_tiffin_finance_owner() and approved_by = auth.uid());
 
 drop policy if exists "Finance members view audit logs" on public.finance_audit_logs;
 create policy "Finance members view audit logs" on public.finance_audit_logs for select to authenticated
 using (public.is_tiffin_finance_member());
 drop policy if exists "Finance members add audit logs" on public.finance_audit_logs;
 create policy "Finance members add audit logs" on public.finance_audit_logs for insert to authenticated
-with check (public.is_tiffin_finance_member());
+with check (public.is_tiffin_finance_member() and user_id = auth.uid());
 
 -- The existing Jain Tiffin owner can sign in immediately. Other family members
 -- must be added by the owner using their Auth user UUID and chosen role.
