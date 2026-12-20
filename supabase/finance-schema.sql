@@ -209,7 +209,7 @@ end $$;
 drop policy if exists "Owner manages writeoffs" on public.writeoffs;
 create policy "Owner views writeoffs" on public.writeoffs for select to authenticated
 using (public.is_tiffin_finance_member());
-create policy "Owner inserts writeoffs" on public.writeoffs for insert to authenticated
+drop policy if exists "Owner inserts writeoffs" on public.writeoffs;\ncreate policy "Owner inserts writeoffs" on public.writeoffs for insert to authenticated
 with check (public.is_tiffin_finance_owner() and approved_by = auth.uid());
 
 drop policy if exists "Finance members view audit logs" on public.finance_audit_logs;
