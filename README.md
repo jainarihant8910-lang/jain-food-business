@@ -10,7 +10,7 @@ A shared homepage for two family businesses, with separate Jain Tiffin and Sudha
 - `story.html` and `contact.html` — family story and customer enquiries.
 - `jain-admin.html` — private Jain Tiffin editor.
 - `products-admin.html` — private Sudhasagar Ji editor.
-- `admin.html` — owner sign-in chooser.
+- `admin.html` — owner sign-in chooser.\n- `finance.html` — private Jain Tiffin finance desk for orders, collections, expenses, dues and payment follow-ups.
 
 The two owner sign-ins use separate Supabase accounts and database roles. Each can edit its own storefront, menu or products, and images. Either brand owner can edit the shared homepage and family story. Public visitors do not get write access.
 
@@ -34,3 +34,4 @@ Until Supabase is connected, the storefronts show the temporary photos and empty
 
 Enter the verified WhatsApp number in the shared homepage editor (country code plus digits only), or set `businessWhatsApp` in `config.js`. Add confirmed menu and product details in their dashboards. Customers review the drafted WhatsApp message and press Send themselves. Delivery is left for the business to confirm.
 
+\n## Jain Tiffin finance desk\n\nOpen `finance.html` for the private finance application. It supports occasional individual and bulk orders, customer records, partial payments, refunds, general expenses, order-linked expenses, outstanding balances, refusal/dispute follow-ups and CSV/printable reports. It is separate from the public storefront.\n\nFollow [`supabase/FINANCE-SETUP.md`](supabase/FINANCE-SETUP.md) to install the finance schema and authorise family accounts. The finance dashboard requires the existing Supabase project and a database migration; it is not ready for real financial records until that setup and the checks in the guide are complete.\n
