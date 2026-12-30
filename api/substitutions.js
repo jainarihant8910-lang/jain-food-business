@@ -39,6 +39,11 @@ module.exports=async function handler(req,res){
    if(rows[0].status!=="pending"&&!(d.status==="cancelled"&&rows[0].status==="approved"))return send(res,409,{error:"This assignment cannot make that transition."});
    const saved=await sb("/rest/v1/substitution_assignments?id=eq."+encodeURIComponent(d.id)+"&select=id,status,approved_at",{method:"PATCH",token:auth.token,body:{status:d.status,approved_by:auth.user.id,approved_at:d.status==="approved"?new Date().toISOString():null},headers:{Prefer:"return=representation"}});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"substitution."+d.status,entity_type:"substitution_assignment",entity_id:d.id,metadata:{status:d.status}}});
+   if(["approved","rejected","cancelled"].includes(d.status)){
+    const detail=rows[0];
+    const recipients=[...new Set([detail.substitute_teacher_user_id,detail.absent_teacher_user_id])];
+    await Promise.all(recipients.map(user=>sb("/rest/v1/staff_notifications",{method:"POST",token:auth.token,body:{recipient_user_id:user,title:"Substitution "+d.status,message:"Your substitution assignment for "+detail.duty_date+", period "+detail.period+" is "+d.status+".",category:"substitution",entity_type:"substitution_assignment",entity_id:d.id},headers:{Prefer:"return=minimal"}})));
+   }
    return send(res,200,{item:saved[0]});
   }
   return send(res,405,{error:"Method not allowed."});
