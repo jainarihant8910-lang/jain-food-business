@@ -435,3 +435,36 @@ drop policy if exists "timetable admins delete draft entries" on public.timetabl
 create policy "timetable admins delete draft entries" on public.timetable_entries for delete to authenticated
 using(status='draft' and public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'));
 grant delete on public.timetable_entries to authenticated;
+
+-- Enforce timetable state transitions inside PostgreSQL, not only in the API.
+create or replace function public.cbs_guard_timetable_transition()
+returns trigger language plpgsql set search_path=public
+as $$
+declare v_role text:=public.cbs_staff_role();
+begin
+ if old.status='draft' and new.status='draft' then
+  return new;
+ elsif old.status='draft' and new.status='published' and v_role in ('super_admin','principal','vice_principal','timetable_admin_1') then
+  return new;
+ elsif old.status='published' and new.status='cancelled' and v_role in ('super_admin','principal','vice_principal','timetable_admin_1') then
+  return new;
+ end if;
+ raise exception 'invalid_timetable_transition' using errcode='42501';
+end;
+$$;
+drop trigger if exists cbs_timetable_transition_guard on public.timetable_entries;
+create trigger cbs_timetable_transition_guard before update on public.timetable_entries
+for each row execute function public.cbs_guard_timetable_transition();
+
+drop policy if exists "timetable approvers update entries" on public.timetable_entries;
+create policy "timetable approvers update entries" on public.timetable_entries for update to authenticated
+using (
+ (status='draft' and public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'))
+ or (status='published' and public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1'))
+)
+with check (
+ (status='draft' and public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'))
+ or (status in ('published','cancelled') and public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1'))
+);
+revoke update on public.timetable_entries from authenticated;
+grant update(day,period,start_time,end_time,class_name,subject,teacher_name,teacher_user_id,room,effective_from,status,version) on public.timetable_entries to authenticated;
