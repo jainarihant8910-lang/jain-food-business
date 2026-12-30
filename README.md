@@ -16,7 +16,8 @@ This repository has been repurposed for CBS Public School, Dayalbagh, Agra. The 
 - Dashboard and navigation for students, admissions, exams/results, timetable, substitutions, attendance, fees, homework/diary, staff, academic planning, calendar, certificates/documents, analytics, website editor and settings
 - Student information system: searchable student profiles, admission IDs, class/section allocation, guardian/contact details, emergency contact, address, house and status
 - Student document checklist (metadata only; no files uploaded)
-- Printable demo result cards using saved marks drafts, plus printable student register
+- Printable demo result cards using published marks, plus printable student register
+- Examination workflow with marks draft, teacher submission, examination approval, publication and bulk report-card printing (simulated in browser)
 - Student and other module demo records
 - Local-browser record add/edit/delete and CSV export for supported modules
 - Timetable preview and substitution approval demonstration
