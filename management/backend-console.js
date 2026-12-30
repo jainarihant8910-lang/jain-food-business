@@ -3,7 +3,7 @@
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  async function request(path){const token=window.CBSAuth?.token;if(!token)throw new Error("Staff session missing. Sign in again.");const r=await fetch(path,{headers:{Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Not permitted for this role.");return d}
  function page(){
-  const panels=[["Enquiries","backendEnquiries"],["Applications","backendApplications"],["Students","backendStudents"],["Attendance","backendAttendance"],["Fees & payments","backendFees"],["Timetable","backendTimetable"],["Exam marks","backendExams"]];
+  const panels=[["Enquiries","backendEnquiries"],["Applications","backendApplications"],["Students","backendStudents"],["Attendance","backendAttendance"],["Fees & payments","backendFees"],["Timetable","backendTimetable"],["Exam marks","backendExams"],["Substitutions","backendSubstitutions"],["Staff leave","backendLeave"]];
   return "<div class='notice'><b>Live backend workspace.</b> Data below is fetched from the server. Each section is independently permission-checked; unavailable sections remain hidden behind role restrictions.</div><div class='grid-two' style='margin-top:15px'><div class='panel'><div class='panel-head'><div><h2>Backend status</h2><p>API and database configuration.</p></div><button class='secondary' id='backendRefresh'>Refresh</button></div><div id='backendHealth'>Checking…</div></div><div class='panel'><h2>Accessible data overview</h2><p>Counts from endpoints your account can access.</p><div class='stats-grid' id='backendCounts'><div class='stat'><small>Loading</small><b>—</b></div></div></div></div>"+panels.map(([name,id])=>"<div class='panel' style='margin-top:15px'><div class='panel-head'><div><h2>"+name+"</h2><p>Live server records.</p></div></div><div id='"+id+"'>Loading…</div></div>").join("");
  }
  function table(rows,cols,empty){if(!rows.length)return "<p class='empty'>"+empty+"</p>";return "<div style='overflow:auto'><table><thead><tr>"+cols.map(c=>"<th>"+c[1]+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+cols.map(c=>"<td>"+esc(c[2]?c[2](r):r[c[0]]||"—")+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>"}
@@ -18,7 +18,9 @@
    ["Attendance","/api/attendance","backendAttendance",[["attendance_date","Date"],["class_name","Class"],["student_id","Student ID"],["status","Status"]]],
    ["Fees & payments","/api/fees","backendFees",[["student_id","Student ID"],["title","Fee"],["amount","Amount"],["concession","Concession"],["due_date","Due date"],["fee_payments","Payments",r=>(r.fee_payments||[]).length]]],
    ["Timetable","/api/timetable","backendTimetable",[["day","Day"],["period","Period"],["class_name","Class"],["subject","Subject"],["teacher_name","Teacher"],["room","Room"],["status","Status"]]],
-   ["Exam marks","/api/exams","backendExams",[["exam_name","Exam"],["class_name","Class"],["student_id","Student ID"],["subject","Subject"],["marks","Marks"],["max_marks","Out of"],["status","Status"]]]
+   ["Exam marks","/api/exams","backendExams",[["exam_name","Exam"],["class_name","Class"],["student_id","Student ID"],["subject","Subject"],["marks","Marks"],["max_marks","Out of"],["status","Status"]]],
+   ["Substitutions","/api/substitutions","backendSubstitutions",[["duty_date","Date"],["class_name","Class"],["subject","Subject"],["period","Period"],["substitute_teacher_user_id","Substitute user"],["status","Status"]]],
+   ["Staff leave","/api/staff-leave","backendLeave",[["staff_user_id","Staff user"],["leave_type","Type"],["date_from","From"],["date_to","To"],["status","Status"],["reason","Reason"]]]
   ];
   const results=await Promise.all(jobs.map(async j=>{try{const d=await request(j[1]);return {job:j,data:d.items||[]}}catch(e){return {job:j,error:e.message}}}));
   let counts=[];
