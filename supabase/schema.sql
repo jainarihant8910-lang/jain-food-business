@@ -468,3 +468,14 @@ with check (
 );
 revoke update on public.timetable_entries from authenticated;
 grant update(day,period,start_time,end_time,class_name,subject,teacher_name,teacher_user_id,room,effective_from,status,version) on public.timetable_entries to authenticated;
+
+-- Teachers may read only students in their active assigned classes.
+drop policy if exists "authorised staff read students" on public.students;
+create policy "authorised staff read students" on public.students for select to authenticated
+using (
+ public.cbs_staff_role() in ('super_admin','principal','vice_principal','office','admissions')
+ or (public.cbs_staff_role()='teacher' and exists(
+  select 1 from public.teacher_class_assignments a
+  where a.teacher_user_id=auth.uid() and a.class_name=students.class_name and a.active=true
+ ))
+);
