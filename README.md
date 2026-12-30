@@ -1,25 +1,37 @@
-# CBS Public School — Management Prototype
+# CBS Public School — Website & Management Prototype
 
-This repository is being repurposed for the CBS Public School website and school management system. The previous Jain Food Business project files were removed at the owner's request.
+This repository has been repurposed for CBS Public School, Dayalbagh, Agra. The former Jain Food Business project files were removed at the owner's request.
 
-## Current prototype
-- Responsive school operations dashboard
-- Navigation for student records, admissions, exams/results, timetable, substitution, attendance, fees, homework/diary, staff, academic planning, calendar, documents, analytics, website editor and settings
-- Sample student directory with search and demo record creation
-- Website editor preview with editable sample hero content
-- Mobile navigation and responsive layouts
+## Entry points
+- `index.html` — public school website homepage
+- `management/index.html` — staff management portal
+- `public/` — public website assets and source page
 
-## Run
-Open `index.html` in a browser or deploy the repository as a static site.
+## Public website prototype
+- Responsive homepage with About, Academics, School Life, Notices and Admissions sections
+- Admission enquiry form with client-side validation
+- Staff portal link
 
-## Important
-This is a front-end demonstration using hard-coded sample data. It has no real authentication, database, file storage, server-side permissions, or production workflows. Do not enter real student or staff information. Production deployment requires school authorisation, secure backend services, server-enforced role-based access, audit logs, backups and privacy review.
+## Management portal prototype
+- Dashboard and navigation for students, admissions, exams/results, timetable, substitutions, attendance, fees, homework/diary, staff, academic planning, calendar, certificates/documents, analytics, website editor and settings
+- Student and other module demo records
+- Local-browser record add/edit/delete and CSV export for supported modules
+- Timetable preview and substitution approval demonstration
+- Website hero preview editor
+- Responsive desktop and mobile layouts
 
-## Planned build sequence
-1. Confirm dashboard and navigation foundation.
-2. Build student records and admissions workflows.
-3. Build exam marks entry, approval and report-card printing.
-4. Build timetable, absence and substitute approval workflows.
-5. Add attendance, fees, homework, staff leave, calendar, documents and reports.
-6. Build the full visual website editor with draft, preview, version history and role-based publishing.
-7. Connect secure backend and test permissions before any real data is used.
+## Run locally
+Open `index.html` for the public website. Open `management/index.html` for the staff portal.
+
+## Important limitations
+This is a front-end prototype, not a production school system. Demo records are stored in browser localStorage and are not shared between devices or staff. There is no real login, server, database, secure file storage, server-side role enforcement, official notification service or production report-card workflow. The public enquiry form does not send data to the school. Do not enter real student, parent or staff information.
+
+Before production use, the school must authorise the project and provide an approved backend, secure authentication, role-based access controls enforced server-side, private document storage, audit logs, backups, data retention rules and security/privacy testing.
+
+## Planned production implementation
+1. Student profiles, admissions and document review.
+2. Exam setup, teacher marks entry, approval, report card generation and printing.
+3. Timetable editor, teacher absence, substitute recommendations, approval and notifications.
+4. Attendance, fee records, homework/diary, staff leave and calendar.
+5. Full visual website editor with drafts, preview, version history and publishing permissions.
+6. Parent/student/teacher portals, secure backend and operational reports.
