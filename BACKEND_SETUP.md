@@ -13,6 +13,7 @@
 1. A school-authorised adult/administrator should create a Supabase project owned by CBS Public School.
 2. Open the Supabase SQL Editor and run `supabase/schema.sql`.
 3. Also run `supabase/timetable-versions.sql` after the main schema to enable persistent timetable snapshots and rollback.
+4. Run `supabase/staff-directory.sql` to enable authorised staff directory access.
 4. In Supabase project settings, copy the project URL and the **publishable/anon public key**.
 5. Connect this GitHub repository to a Vercel project. Use the repository root as the project root.
 6. In Vercel Project Settings → Environment Variables, add:
@@ -131,3 +132,8 @@ These integrations have passed JavaScript syntax checks only. They have not been
 - Authorised timetable editors can save named snapshots of the currently published timetable. Snapshots are centrally stored and visible across devices.
 - Principal, Vice Principal, Timetable Admin 1 and Super Admin can restore a snapshot. Restore creates new draft entries and preserves existing published entries; staff must review the drafts, resolve any conflicts (including cancelling replaced published periods where appropriate), then publish through the normal approval workflow.
 - Timetable Admin 2 can prepare schedules and save snapshots but cannot restore/publish. Teachers cannot access version management.
+
+
+### Staff directory
+
+`GET /api/staff-directory` lists staff profiles for authorised managers. `PATCH /api/staff-directory` is Super Admin only and can update the full name, approved role and active status of an existing profile. Staff Auth users must be invited/created first through the trusted Supabase Auth administration; this API intentionally cannot create credentials or public signups.
