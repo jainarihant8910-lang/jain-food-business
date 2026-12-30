@@ -24,7 +24,15 @@ module.exports=async function handler(req,res){
    const auth=await staff(req,editors);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    const d=req.body||{};if(!validText(d.id,50)||!["draft","published","cancelled"].includes(d.status))return send(res,400,{error:"Entry ID and valid status are required."});
    if(d.status==="published"&&!["super_admin","principal","vice_principal","timetable_admin_1"].includes(auth.profile.role))return send(res,403,{error:"Only authorised timetable approvers can publish."});
-   const saved=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,status,version",{method:"PATCH",token:auth.token,body:{status:d.status,version:(Number(d.version)||1)+1},headers:{Prefer:"return=representation"}});
+   const existing=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,day,period,start_time,end_time,class_name,teacher_name,room,status&limit=1",{token:auth.token});
+   if(!existing.length)return send(res,404,{error:"Timetable entry not found."});
+   if(d.status==="published"){
+    const x=existing[0];
+    const peers=await sb("/rest/v1/timetable_entries?status=eq.published&day=eq."+encodeURIComponent(x.day)+"&select=id,period,start_time,end_time,class_name,teacher_name,room",{token:auth.token});
+    const overlap=peers.find(p=>p.id!==x.id&&p.start_time<x.end_time&&p.end_time>x.start_time&&(p.class_name===x.class_name||p.teacher_name===x.teacher_name||(x.room&&p.room===x.room)));
+    if(overlap)return send(res,409,{error:"Publishing blocked: the class, teacher or room has an overlapping published period."});
+   }
+   const saved=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,status,version",{method:"PATCH",token:auth.token,body:{status:d.status,version:(Number(existing[0].version)||1)+1},headers:{Prefer:"return=representation"}});
    if(!saved.length)return send(res,404,{error:"Timetable entry not found."});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"timetable.status",entity_type:"timetable_entry",entity_id:d.id,metadata:{status:d.status}}});
    return send(res,200,{item:saved[0]});
