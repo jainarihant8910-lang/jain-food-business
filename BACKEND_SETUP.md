@@ -63,6 +63,10 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - `POST /api/timetable` — create a timetable draft with conflict checks.
 - `PATCH /api/timetable` — edit drafts or change status; publishing checks class, teacher and room overlaps.
 - `DELETE /api/timetable` — delete draft entries only; published entries must be cancelled.
+- `GET /api/timetable-versions` — list centrally stored timetable snapshots for authorised timetable managers.
+- `POST /api/timetable-versions` — save a published timetable snapshot or restore a snapshot as new drafts; restore is restricted to timetable approvers.
+- `GET /api/staff-directory` — list staff profiles for authorised operational managers.
+- `PATCH /api/staff-directory` — Super Admin-only updates to existing staff names, roles and active status; cannot remove the final active Super Admin.
 - `GET /api/exams` — protected exam marks list.
 - `POST /api/exams` — create teacher-entered marks, restricted by class/subject assignment.
 - `PATCH /api/exams` — submit, approve and publish marks with role and transition checks.
@@ -88,7 +92,7 @@ The initial API currently permits admissions staff, office, principal, vice prin
 
 - Public admission enquiry and application forms submit through server API routes.
 - Staff sign-in uses Supabase Auth and validates an active CBS staff profile.
-- The backend console reads server-side admissions, student, attendance, fee, timetable, exam, leave, substitution and notification records, subject to role permissions.
+- The backend console reads server-side admissions, student, attendance, fee, timetable, exam, leave, substitution and notification records, subject to role permissions. The staff directory and timetable version history are also connected to authenticated APIs.
 - Website CMS drafts and published content use the backend when configured; the public page retains a local fallback.
 - **Attendance screen:** loads active students and saved attendance from the database, restricts teacher access to assigned classes, and saves daily status through the protected API.
 - **Fee screen:** loads fee accounts and payment history, creates accounts, records partial/full payments and shows outstanding balances. Payment recording uses a row-locked PostgreSQL function to prevent concurrent overpayment.
