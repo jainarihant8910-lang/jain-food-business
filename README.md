@@ -14,6 +14,9 @@ This repository has been repurposed for CBS Public School, Dayalbagh, Agra. The 
 
 ## Management portal prototype
 - Dashboard and navigation for students, admissions, exams/results, timetable, substitutions, attendance, fees, homework/diary, staff, academic planning, calendar, certificates/documents, analytics, website editor and settings
+- Student information system: searchable student profiles, admission IDs, class/section allocation, guardian/contact details, emergency contact, address, house and status
+- Student document checklist (metadata only; no files uploaded)
+- Printable demo result cards using saved marks drafts, plus printable student register
 - Student and other module demo records
 - Local-browser record add/edit/delete and CSV export for supported modules
 - Timetable preview and substitution approval demonstration
@@ -29,7 +32,7 @@ This is a front-end prototype, not a production school system. Demo records are 
 Before production use, the school must authorise the project and provide an approved backend, secure authentication, role-based access controls enforced server-side, private document storage, audit logs, backups, data retention rules and security/privacy testing.
 
 ## Planned production implementation
-1. Student profiles, admissions and document review.
+1. Complete student information, admissions, secure document upload and review.
 2. Exam setup, teacher marks entry, approval, report card generation and printing.
 3. Timetable editor, teacher absence, substitute recommendations, approval and notifications.
 4. Attendance, fee records, homework/diary, staff leave and calendar.
