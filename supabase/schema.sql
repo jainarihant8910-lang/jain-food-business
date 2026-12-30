@@ -363,3 +363,26 @@ create policy "substitution approvers update" on public.substitution_assignments
 using(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'))
 with check(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'));
 grant select,insert,update on public.substitution_assignments to authenticated;
+
+
+-- In-app notifications are private to each recipient.
+create table if not exists public.staff_notifications (
+ id uuid primary key default gen_random_uuid(),
+ recipient_user_id uuid not null references auth.users(id) on delete cascade,
+ title text not null,
+ message text not null,
+ category text not null check(category in ('substitution','leave','timetable','exam','admissions','system')),
+ entity_type text,
+ entity_id uuid,
+ read_at timestamptz,
+ created_at timestamptz not null default now()
+);
+create index if not exists staff_notifications_recipient_idx on public.staff_notifications(recipient_user_id,created_at desc);
+alter table public.staff_notifications enable row level security;
+drop policy if exists "staff read own notifications" on public.staff_notifications;
+create policy "staff read own notifications" on public.staff_notifications for select to authenticated
+using(recipient_user_id=auth.uid());
+drop policy if exists "staff update own notifications" on public.staff_notifications;
+create policy "staff update own notifications" on public.staff_notifications for update to authenticated
+using(recipient_user_id=auth.uid()) with check(recipient_user_id=auth.uid());
+grant select,update(read_at) on public.staff_notifications to authenticated;
