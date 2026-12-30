@@ -7,6 +7,7 @@
   let profiles=load();
   if(!profiles.length && window.cbsData?.students) profiles=cbsData.students.map(s=>({id:s.id,name:s.name,className:s.className,parent:s.parent||"",phone:s.phone||"",dob:"",address:"",emergency:"",house:"",status:s.status||"Active",documents:[]}));
   const save=()=>localStorage.setItem("cbs_sis_profiles",JSON.stringify(profiles));
+  window.CBSStudentProfiles=()=>profiles.map(p=>({id:p.id,name:p.name,className:p.className,status:p.status}));
   function profileForm(index){
     const old=index==null?{}:profiles[index];
     const fields=[["Student name","name"],["Admission ID","id"],["Class / section","className"],["Date of birth","dob"],["Parent / guardian","parent"],["Primary contact","phone"],["Address","address"],["Emergency contact","emergency"],["House","house"],["Status","status"]];
