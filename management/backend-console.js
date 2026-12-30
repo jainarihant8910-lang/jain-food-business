@@ -26,6 +26,13 @@
   const results=await Promise.all(jobs.map(async j=>{try{const d=await request(j[1]);return {job:j,data:d.items||[]}}catch(e){return {job:j,error:e.message}}}));
   let counts=[];
   for(const result of results){const [name,url,id,cols]=result.job,el=document.getElementById(id);if(!el)continue;if(result.error){el.innerHTML="<p class='empty'>Not available: "+esc(result.error)+"</p>";continue}const rows=result.data;counts.push([name,rows.length]);el.innerHTML=table(rows,cols,"No server records yet.")+(rows.length>=1000?"<p class='empty'>Showing up to the first 1,000 records.</p>":"")}
+  const notificationResult=results.find(x=>x.job[2]==="backendNotifications");
+  const notificationHost=document.getElementById("backendNotifications");
+  if(notificationResult&&!notificationResult.error&&notificationHost){
+   const unread=notificationResult.data.filter(x=>!x.read_at);
+   notificationHost.innerHTML=table(notificationResult.data,notificationResult.job[3],"No notifications.")+(unread.length?"<div class='toolbar' style='margin-top:10px'>"+unread.map(x=>"<button class='secondary' data-mark-notification='"+esc(x.id)+"'>Mark read: "+esc(x.title)+"</button>").join("")+"</div>":"");
+   notificationHost.querySelectorAll("[data-mark-notification]").forEach(button=>button.addEventListener("click",async()=>{try{const r=await fetch("/api/notifications",{method:"PATCH",headers:{Authorization:"Bearer "+window.CBSAuth.token,"Content-Type":"application/json"},body:JSON.stringify({id:button.dataset.markNotification})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not update notification.");button.disabled=true;button.textContent="Marked read";load()}catch(e){alert(e.message)}}));
+  }
   document.getElementById("backendCounts").innerHTML=counts.map(x=>"<div class='stat'><small>"+esc(x[0])+"</small><b>"+x[1]+"</b></div>").join("")||"<p class='empty'>No accessible data.</p>";
  }
  const prev=cbsModulePage;cbsModulePage=function(n){return n==="Backend & Data"?page():prev(n)};
