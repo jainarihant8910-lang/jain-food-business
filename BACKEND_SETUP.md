@@ -12,14 +12,15 @@
 
 1. A school-authorised adult/administrator should create a Supabase project owned by CBS Public School.
 2. Open the Supabase SQL Editor and run `supabase/schema.sql`.
-3. In Supabase project settings, copy the project URL and the **publishable/anon public key**.
-4. Connect this GitHub repository to a Vercel project. Use the repository root as the project root.
-5. In Vercel Project Settings → Environment Variables, add:
+3. Also run `supabase/timetable-versions.sql` after the main schema to enable persistent timetable snapshots and rollback.
+4. In Supabase project settings, copy the project URL and the **publishable/anon public key**.
+5. Connect this GitHub repository to a Vercel project. Use the repository root as the project root.
+6. In Vercel Project Settings → Environment Variables, add:
    - `SUPABASE_URL` = the Supabase project URL
    - `SUPABASE_ANON_KEY` = the Supabase publishable/anon key
-6. Redeploy the Vercel project after adding the variables.
-7. In Supabase Authentication, invite/create each authorised staff user. Public self-registration must remain disabled.
-8. Copy the invited user's Auth UUID and add an approved staff profile from the Supabase SQL Editor. Example (replace placeholders):
+7. Redeploy the Vercel project after adding the variables.
+8. In Supabase Authentication, invite/create each authorised staff user. Public self-registration must remain disabled.
+9. Copy the invited user's Auth UUID and add an approved staff profile from the Supabase SQL Editor. Example (replace placeholders):
    ```sql
    insert into public.staff_profiles (user_id, full_name, role)
    values ('AUTH_USER_UUID', 'Approved Staff Name', 'super_admin');
@@ -122,3 +123,11 @@ Apply `supabase/teacher-assignments.sql` after the main schema. It grants author
 - **Student register:** authenticated staff now read the server student register. Authorised office/leadership roles can add and edit student identity and guardian fields. Document file uploads and complete student-file management remain outstanding.
 
 These integrations have passed JavaScript syntax checks only. They have not been verified against a configured live Supabase project or real school accounts.
+
+
+### Timetable version history
+
+- Apply `supabase/timetable-versions.sql` after the main schema.
+- Authorised timetable editors can save named snapshots of the currently published timetable. Snapshots are centrally stored and visible across devices.
+- Principal, Vice Principal, Timetable Admin 1 and Super Admin can restore a snapshot. Restore creates new draft entries and preserves existing published entries; staff must review the drafts, resolve any conflicts (including cancelling replaced published periods where appropriate), then publish through the normal approval workflow.
+- Timetable Admin 2 can prepare schedules and save snapshots but cannot restore/publish. Teachers cannot access version management.
