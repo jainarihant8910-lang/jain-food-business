@@ -59,7 +59,8 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - `PATCH /api/fees` — record a partial or full payment after checking the outstanding balance.
 - `GET /api/timetable` — protected published timetable and authorised staff views.
 - `POST /api/timetable` — create a timetable draft with conflict checks.
-- `PATCH /api/timetable` — change timetable status; publishing checks class, teacher and room overlaps.
+- `PATCH /api/timetable` — edit drafts or change status; publishing checks class, teacher and room overlaps.
+- `DELETE /api/timetable` — delete draft entries only; published entries must be cancelled.
 - `GET /api/exams` — protected exam marks list.
 - `POST /api/exams` — create teacher-entered marks, restricted by class/subject assignment.
 - `PATCH /api/exams` — submit, approve and publish marks with role and transition checks.
@@ -77,14 +78,19 @@ The initial API currently permits admissions staff, office, principal, vice prin
 
 ## Current phase boundaries
 
-- The public admission forms now submit to server API routes instead of saving the submitted details to local browser storage.
-- The staff portal has a Supabase sign-in gate and a live backend data workspace.
-- Student, admissions and website CMS database tables and RLS policies are included.
-- Website CMS drafts and published content now use the backend when deployed; local browser storage remains a fallback for the public page.
-- Attendance, fee, timetable, exam marks, staff leave, substitution and staff notification server APIs and database tables have now been added. The attendance register screen now loads active students and attendance records from the authenticated backend and saves attendance entries through the protected API. Leave decisions and substitution decisions create in-app notifications for affected staff. The existing attendance, fees and timetable screens still need to be connected to these APIs; do not assume their legacy browser-local buttons write to the backend.
-- The existing fee, timetable, exam/result screens, substitution desk, staff leave screen, diary, staff directory and calendar modules still contain browser-local prototype workflows and are not yet connected to their APIs. Attendance, fee-management and timetable screens now use the protected backend APIs when staff are signed in. The timetable screen supports draft creation, editing, deletion, publishing and cancellation with role checks. Fee payments use a PostgreSQL function that locks the fee account while checking the balance, preventing simultaneous payment requests from exceeding the outstanding amount. The backend console can inspect server-side leave, substitution and notification records.
-- Application document checkboxes record document readiness only. Actual file uploads and private storage policies are not yet implemented.
-- Attendance, fee and timetable APIs append audit events for key writes. The audit table is not yet immutable against privileged database administrators, and not every legacy workflow is covered.
+- Public admission enquiry and application forms submit through server API routes.
+- Staff sign-in uses Supabase Auth and validates an active CBS staff profile.
+- The backend console reads server-side admissions, student, attendance, fee, timetable, exam, leave, substitution and notification records, subject to role permissions.
+- Website CMS drafts and published content use the backend when configured; the public page retains a local fallback.
+- **Attendance screen:** loads active students and saved attendance from the database, restricts teacher access to assigned classes, and saves daily status through the protected API.
+- **Fee screen:** loads fee accounts and payment history, creates accounts, records partial/full payments and shows outstanding balances. Payment recording uses a row-locked PostgreSQL function to prevent concurrent overpayment.
+- **Timetable screen:** loads server records and supports draft creation, draft editing/deletion, publishing and cancellation. Publishing is role-controlled and checks overlapping class, teacher and room allocations. Timetable version history and bulk editing are not yet migrated.
+- **Teacher Schedule screen:** displays the signed-in teacher's published periods, approved substitute duties and private notifications. It does not permit switching to another teacher identity.
+- Staff leave, substitution and notifications have backend APIs and database tables. Their legacy management screens are not yet migrated to live server workflows.
+- Examination marks have backend APIs and database tables, but the legacy exam entry, review and result-processing screens are not yet connected to them.
+- Student management still has local prototype workflows alongside the protected student API. Not every legacy student edit or promotion action is server-backed.
+- Application document checkboxes record document readiness only. Actual secure file uploads and private storage policies are not implemented.
+- Audit events are appended for key backend writes. The audit table is not immutable against privileged database administrators, and not every workflow is covered.
 - Rate limiting, CAPTCHA, email/SMS delivery, automated backups, monitoring and formal security testing are still required before public production use.
 
 ## Security and school-data warning
