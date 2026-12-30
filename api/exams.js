@@ -17,6 +17,8 @@ module.exports=async function handler(req,res){
    if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    const d=req.body||{},marks=Number(d.marks),max=Number(d.max_marks);
    if(!validText(d.exam_name,100)||!validText(d.student_id,50)||!validText(d.class_name,30)||!validText(d.subject,80)||!Number.isFinite(marks)||!Number.isFinite(max)||max<=0||marks<0||marks>max)return send(res,400,{error:"Enter exam, student, class, subject and valid marks within the maximum."});
+   const student=await sb("/rest/v1/students?id=eq."+encodeURIComponent(d.student_id)+"&select=id,class_name,status&limit=1",{token:auth.token});
+   if(!student.length||student[0].class_name!==d.class_name.trim()||student[0].status!=="active")return send(res,400,{error:"Selected student is not active in the specified class."});
    if(auth.profile.role==="teacher"){
     const assigned=await sb("/rest/v1/teacher_class_assignments?teacher_user_id=eq."+encodeURIComponent(auth.user.id)+"&class_name=eq."+encodeURIComponent(d.class_name)+"&subject=eq."+encodeURIComponent(d.subject)+"&active=eq.true&select=id&limit=1",{token:auth.token});
     if(!assigned.length)return send(res,403,{error:"You are not assigned to this class and subject."});
