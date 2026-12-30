@@ -17,9 +17,11 @@ async function cbsSubmit(form,endpoint,messageId,successLabel){
 document.getElementById("menu")?.addEventListener("click",()=>document.getElementById("nav")?.classList.toggle("open"));
 document.getElementById("enquiryForm")?.addEventListener("submit",e=>{e.preventDefault();cbsSubmit(e.target,"/api/enquiries","formMessage","Your enquiry was submitted to the admissions system.")});
 document.getElementById("applicationForm")?.addEventListener("submit",e=>{e.preventDefault();cbsSubmit(e.target,"/api/applications","applicationMessage","Your application was submitted to the admissions system.")});
-(function(){
+(async function(){
  try{
-  const data=JSON.parse(localStorage.getItem("cbs_website_cms_v1")||"null");
+  let data=null;
+  try{const remote=await fetch("/api/cms",{cache:"no-store"});if(remote.ok){const payload=await remote.json();data=payload.content}}catch(e){}
+  if(!Array.isArray(data))data=JSON.parse(localStorage.getItem("cbs_website_cms_v1")||"null");
   if(!Array.isArray(data))return;
   const main=document.querySelector("main");if(!main)return;
   const map={home:".hero",about:"#about",academics:"#academics",life:"#life",notices:"#notices",admissions:"#admissions","apply-online":"#apply-online"};
@@ -49,4 +51,4 @@ document.getElementById("applicationForm")?.addEventListener("submit",e=>{e.prev
   });
   ordered.forEach(el=>main.appendChild(el));
  }catch(e){console.warn("CBS website CMS configuration could not be applied.",e)}
-})();;
+})();;;
