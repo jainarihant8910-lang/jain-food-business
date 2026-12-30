@@ -9,7 +9,13 @@ module.exports = async function handler(req,res){
    let path="/rest/v1/attendance_entries?select=id,student_id,attendance_date,class_name,status,note,marked_by,created_at&order=attendance_date.desc&limit=1000";
    if(date)path+="&attendance_date=eq."+encodeURIComponent(date);
    if(cls)path+="&class_name=eq."+encodeURIComponent(cls);
-   const rows=await sb(path,{token:auth.token});return send(res,200,{items:rows});
+   const rows=await sb(path,{token:auth.token});
+   let classes=[];
+   if(auth.profile.role==="teacher"){
+    const assigned=await sb("/rest/v1/teacher_class_assignments?teacher_user_id=eq."+encodeURIComponent(auth.user.id)+"&active=eq.true&select=class_name&order=class_name.asc",{token:auth.token});
+    classes=[...new Set(assigned.map(x=>x.class_name))];
+   }
+   return send(res,200,{items:rows,classes});
   }
   if(req.method==="POST"){
    const d=req.body||{};
