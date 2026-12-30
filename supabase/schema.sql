@@ -300,3 +300,66 @@ using (public.cbs_staff_role() in ('super_admin','principal','vice_principal') o
 with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal') or (public.cbs_staff_role()='teacher' and entered_by=auth.uid() and status in ('draft','submitted')));
 grant select, insert on public.exam_marks to authenticated;
 grant update(status,reviewed_by,updated_at) on public.exam_marks to authenticated;
+
+
+-- Staff leave requests: staff may request their own leave; senior leadership reviews it.
+create table if not exists public.staff_leave_requests (
+ id uuid primary key default gen_random_uuid(),
+ staff_user_id uuid not null references auth.users(id),
+ leave_type text not null,
+ date_from date not null,
+ date_to date not null check(date_to>=date_from),
+ reason text not null,
+ status text not null default 'pending' check(status in ('pending','approved','rejected','cancelled')),
+ reviewed_by uuid references auth.users(id),
+ reviewed_at timestamptz,
+ created_at timestamptz not null default now()
+);
+create index if not exists staff_leave_dates_idx on public.staff_leave_requests(staff_user_id,date_from,date_to);
+alter table public.staff_leave_requests enable row level security;
+drop policy if exists "staff read own leave and leaders read all" on public.staff_leave_requests;
+create policy "staff read own leave and leaders read all" on public.staff_leave_requests for select to authenticated
+using(staff_user_id=auth.uid() or public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2','office'));
+drop policy if exists "staff submit own leave" on public.staff_leave_requests;
+create policy "staff submit own leave" on public.staff_leave_requests for insert to authenticated
+with check(staff_user_id=auth.uid() or public.cbs_staff_role() in ('super_admin','principal','vice_principal','office'));
+drop policy if exists "leaders review leave" on public.staff_leave_requests;
+create policy "leaders review leave" on public.staff_leave_requests for update to authenticated
+using(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','office'))
+with check(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','office'));
+grant select,insert,update on public.staff_leave_requests to authenticated;
+
+-- Approved substitutions are separate from the regular master timetable.
+create table if not exists public.substitution_assignments (
+ id uuid primary key default gen_random_uuid(),
+ duty_date date not null,
+ timetable_entry_id uuid not null references public.timetable_entries(id),
+ absent_teacher_user_id uuid not null references auth.users(id),
+ substitute_teacher_user_id uuid not null references auth.users(id),
+ class_name text not null,
+ subject text not null,
+ period integer not null,
+ start_time time not null,
+ end_time time not null check(end_time>start_time),
+ room text,
+ status text not null default 'pending' check(status in ('pending','approved','rejected','cancelled')),
+ reason text not null,
+ created_by uuid not null references auth.users(id),
+ approved_by uuid references auth.users(id),
+ approved_at timestamptz,
+ created_at timestamptz not null default now()
+);
+create index if not exists substitution_date_teacher_idx on public.substitution_assignments(duty_date,substitute_teacher_user_id);
+create index if not exists substitution_absent_teacher_idx on public.substitution_assignments(duty_date,absent_teacher_user_id);
+alter table public.substitution_assignments enable row level security;
+drop policy if exists "staff read own substitution and admins read all" on public.substitution_assignments;
+create policy "staff read own substitution and admins read all" on public.substitution_assignments for select to authenticated
+using(substitute_teacher_user_id=auth.uid() or absent_teacher_user_id=auth.uid() or public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2','office'));
+drop policy if exists "timetable staff create substitution" on public.substitution_assignments;
+create policy "timetable staff create substitution" on public.substitution_assignments for insert to authenticated
+with check(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2','office') and created_by=auth.uid());
+drop policy if exists "substitution approvers update" on public.substitution_assignments;
+create policy "substitution approvers update" on public.substitution_assignments for update to authenticated
+using(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'))
+with check(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'));
+grant select,insert,update on public.substitution_assignments to authenticated;
