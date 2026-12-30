@@ -27,7 +27,7 @@ module.exports=async function handler(req,res){
     if(snapshot.length>2000)return send(res,400,{error:"Version exceeds the allowed restore size."});
     const drafts=snapshot.map(x=>({day:x.day,period:x.period,start_time:x.start_time,end_time:x.end_time,class_name:x.class_name,subject:x.subject,teacher_name:x.teacher_name,teacher_user_id:x.teacher_user_id||null,room:x.room||null,effective_from:x.effective_from||null,status:"draft",version:1,created_by:auth.user.id}));
     for(const x of drafts){
-     if(!["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].includes(x.day)||!Number.isInteger(Number(x.period))||Number(x.period)<1||Number(x.period)>16||!validText(x.class_name,30)||!validText(x.subject,80)||!validText(x.teacher_name,120)||!/^\d{2}:\d{2}$/.test(x.start_time||"")||!/^\d{2}:\d{2}$/.test(x.end_time||"")||x.start_time>=x.end_time)return send(res,400,{error:"The saved version contains an invalid timetable entry; restore was stopped."});
+     if(!["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].includes(x.day)||!Number.isInteger(Number(x.period))||Number(x.period)<1||Number(x.period)>16||!validText(x.class_name,30)||!validText(x.subject,80)||!validText(x.teacher_name,120)||!/^\d{2}:\d{2}(:\d{2})?$/.test(x.start_time||"")||!/^\d{2}:\d{2}(:\d{2})?$/.test(x.end_time||"")||x.start_time>=x.end_time)return send(res,400,{error:"The saved version contains an invalid timetable entry; restore was stopped."});
     }
     for(let i=0;i<drafts.length;i++)for(let j=i+1;j<drafts.length;j++){
      const a=drafts[i],b=drafts[j];
