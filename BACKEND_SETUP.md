@@ -37,7 +37,7 @@
 - `admissions`
 - `office`
 
-The initial API currently permits admissions staff, office, principal, vice principal and super admin to read admissions records. Student read access is available to the listed academic/office roles. Student create/update access is restricted to super admin, principal, vice principal and office. Timetable roles are enforced in the timetable API: VP, Principal, Timetable Admin 1 and Super Admin can publish; Timetable Admin 2 can prepare drafts but cannot publish. Teachers can view only their own assigned timetable entries. Attendance and teacher exam-entry access depend on active teacher-class and subject assignments. Exam marks follow draft → submitted → approved → published; only Principal, Vice Principal and Super Admin can approve/publish.
+The initial API currently permits admissions staff, office, principal, vice principal and super admin to read admissions records. Student read access is available to the listed academic/office roles. Student create/update access is restricted to super admin, principal, vice principal and office. Timetable roles are enforced in the timetable API: VP, Principal, Timetable Admin 1 and Super Admin can publish; Timetable Admin 2 can prepare drafts but cannot publish. Teachers can view only their own assigned timetable entries and student records in their active assigned classes. Attendance and teacher exam-entry access depend on active teacher-class and subject assignments. Exam marks follow draft → submitted → approved → published; only Principal, Vice Principal and Super Admin can approve/publish.
 
 ## API routes added
 
@@ -84,7 +84,7 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - Website CMS drafts and published content use the backend when configured; the public page retains a local fallback.
 - **Attendance screen:** loads active students and saved attendance from the database, restricts teacher access to assigned classes, and saves daily status through the protected API.
 - **Fee screen:** loads fee accounts and payment history, creates accounts, records partial/full payments and shows outstanding balances. Payment recording uses a row-locked PostgreSQL function to prevent concurrent overpayment.
-- **Timetable screen:** loads server records and supports draft creation, draft editing/deletion, publishing and cancellation. Publishing is role-controlled and checks overlapping class, teacher and room allocations. Timetable version history and bulk editing are not yet migrated.
+- **Timetable screen:** loads server records and supports draft creation, draft editing/deletion, publishing and cancellation. Publishing is role-controlled and checks overlapping class, teacher and room allocations. Timetable version history and bulk editing are not yet migrated. PostgreSQL also enforces the draft/publish/cancel transition rules and draft-only deletion.
 - **Teacher Schedule screen:** displays the signed-in teacher's published periods, approved substitute duties and private notifications. It does not permit switching to another teacher identity.
 - Staff leave, substitution and notifications have backend APIs and database tables. Their legacy management screens are not yet migrated to live server workflows.
 - Examination marks have backend APIs and database tables, but the legacy exam entry, review and result-processing screens are not yet connected to them.
