@@ -391,3 +391,42 @@ drop policy if exists "authorised leaders create notifications" on public.staff_
 create policy "authorised leaders create notifications" on public.staff_notifications for insert to authenticated
 with check(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','office'));
 grant insert on public.staff_notifications to authenticated;
+
+
+-- Transaction-safe fee payment recording. Lock the fee account while checking its balance.
+create or replace function public.cbs_record_fee_payment(
+ p_account_id uuid,
+ p_amount numeric,
+ p_method text,
+ p_reference text default null
+)
+returns table(payment_id uuid,account_id uuid,amount numeric,paid_at timestamptz,method text,reference text,remaining numeric)
+language plpgsql
+security definer
+set search_path=public
+as $$
+declare
+ v_account public.fee_accounts%rowtype;
+ v_paid numeric(12,2);
+ v_due numeric(12,2);
+ v_payment public.fee_payments%rowtype;
+begin
+ if auth.uid() is null or public.cbs_staff_role() not in ('super_admin','principal','vice_principal','office') then
+  raise exception 'not_authorized' using errcode='42501';
+ end if;
+ if p_amount is null or p_amount<=0 or char_length(trim(coalesce(p_method,'')))=0 then
+  raise exception 'invalid_payment' using errcode='22023';
+ end if;
+ select * into v_account from public.fee_accounts where id=p_account_id for update;
+ if not found then raise exception 'fee_account_not_found' using errcode='P0002'; end if;
+ select coalesce(sum(fp.amount),0) into v_paid from public.fee_payments fp where fp.account_id=p_account_id;
+ v_due:=greatest(0,v_account.amount-v_account.concession-v_paid);
+ if p_amount>v_due then raise exception 'payment_exceeds_balance' using errcode='22003'; end if;
+ insert into public.fee_payments(account_id,amount,method,reference,received_by)
+ values(p_account_id,p_amount,left(trim(p_method),30),nullif(left(trim(coalesce(p_reference,'')),80),''),auth.uid())
+ returning * into v_payment;
+ return query select v_payment.id,v_payment.account_id,v_payment.amount,v_payment.paid_at,v_payment.method,v_payment.reference,greatest(0,v_due-p_amount);
+end;
+$$;
+revoke all on function public.cbs_record_fee_payment(uuid,numeric,text,text) from public,anon;
+grant execute on function public.cbs_record_fee_payment(uuid,numeric,text,text) to authenticated;
