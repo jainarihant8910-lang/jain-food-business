@@ -430,3 +430,8 @@ end;
 $$;
 revoke all on function public.cbs_record_fee_payment(uuid,numeric,text,text) from public,anon;
 grant execute on function public.cbs_record_fee_payment(uuid,numeric,text,text) to authenticated;
+
+drop policy if exists "timetable admins delete draft entries" on public.timetable_entries;
+create policy "timetable admins delete draft entries" on public.timetable_entries for delete to authenticated
+using(status='draft' and public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'));
+grant delete on public.timetable_entries to authenticated;
