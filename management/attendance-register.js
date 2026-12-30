@@ -4,7 +4,8 @@
   let records=[];try{records=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{}
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
-  const classes=()=>[...new Set(studentRows.map(s=>s[2]).filter(Boolean))].sort();
+  const studentList=()=>window.CBSStudentProfiles?window.CBSStudentProfiles():studentRows.map(s=>({name:s[0],id:s[1],className:s[2],status:s[3]}));
+  const classes=()=>[...new Set(studentList().map(s=>s.className).filter(Boolean))].sort();
   const save=()=>localStorage.setItem(KEY,JSON.stringify(records));
   const selected=()=>({date:document.getElementById("attDate")?.value||today(),className:document.getElementById("attClass")?.value||classes()[0]||""});
   const getRows=(date,cls)=>studentRows.filter(s=>s[2]===cls).map(s=>{const r=records.find(x=>x.date===date&&x.className===cls&&x.id===s[1]);return {name:s[0],id:s[1],status:r?.status||"Unmarked",note:r?.note||""}});
@@ -31,7 +32,7 @@
     document.getElementById("attSave")?.addEventListener("click",()=>{
       const {date,className}=selected();if(!date||!className){toast("Select a valid date and class.");return}
       const statuses=[...document.querySelectorAll(".att-status")],notes=[...document.querySelectorAll(".att-note")];
-      statuses.forEach(el=>{const student=studentRows.find(s=>s[1]===el.dataset.id);if(!student)return;const note=notes.find(x=>x.dataset.id===el.dataset.id)?.value.trim()||"";const idx=records.findIndex(r=>r.date===date&&r.className===className&&r.id===el.dataset.id);const item={date,className,name:student[0],id:student[1],status:el.value,note};if(idx>=0)records[idx]=item;else records.push(item)});
+      statuses.forEach(el=>{const student=studentList().find(s=>s.id===el.dataset.id);if(!student)return;const note=notes.find(x=>x.dataset.id===el.dataset.id)?.value.trim()||"";const idx=records.findIndex(r=>r.date===date&&r.className===className&&r.id===el.dataset.id);const item={date,className,name:student.name,id:student.id,status:el.value,note};if(idx>=0)records[idx]=item;else records.push(item)});
       save();renderView();toast("Attendance saved in this browser.");
     });
     document.getElementById("attHistoryShow")?.addEventListener("click",()=>{const d=document.getElementById("attHistoryDate").value;document.getElementById("attHistoryTable").innerHTML=historyTable(d)});
