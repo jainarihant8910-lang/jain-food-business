@@ -58,3 +58,13 @@ Before production use, the school must authorise the project and provide an appr
 - School command dashboard: dynamic browser-local summaries for student profiles, staff, daily attendance, fee ledger, exam marks, pending substitutions and leave, overdue document reviews, upcoming published calendar events, and quick navigation (prototype metrics only; not verified school-wide data).
 
 - Automatic class and section allocation: configure target-grade sections and maximum capacity, load source-class students, generate balanced allocation previews using existing section strength, block over-capacity allocations, review before applying, update student profiles with progression history, and export allocation history (browser-only prototype; no secure approval or audit controls).
+
+
+## Backend foundation (setup required)
+- Vercel Node.js 22 API routes and Supabase PostgreSQL/Auth integration.
+- Public admission enquiry/application submissions now use server APIs.
+- Protected staff sign-in and a live backend data console.
+- Student API and database schema with Row Level Security.
+- Setup instructions: [BACKEND_SETUP.md](BACKEND_SETUP.md).
+
+The backend is **not live yet**: a school-owned Supabase project, Vercel deployment and environment variables must be configured. Most existing school management modules remain browser-local prototypes and are being migrated in phases. Do not enter real school data until school authorisation and security review.
