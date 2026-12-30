@@ -386,3 +386,8 @@ drop policy if exists "staff update own notifications" on public.staff_notificat
 create policy "staff update own notifications" on public.staff_notifications for update to authenticated
 using(recipient_user_id=auth.uid()) with check(recipient_user_id=auth.uid());
 grant select,update(read_at) on public.staff_notifications to authenticated;
+
+drop policy if exists "authorised leaders create notifications" on public.staff_notifications;
+create policy "authorised leaders create notifications" on public.staff_notifications for insert to authenticated
+with check(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','office'));
+grant insert on public.staff_notifications to authenticated;
