@@ -16,7 +16,7 @@ module.exports=async function handler(req,res){
   if(req.method==="POST"){
    if(auth.profile.role!=="teacher"&&!["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2"].includes(auth.profile.role))return send(res,403,{error:"This role cannot create diary entries."});
    const d=req.body||{};
-   if(!validText(d.class_name,40)||!validText(d.subject,60)||!validText(d.topic,500)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(d.entry_date||""))return send(res,400,{error:"Class, subject, topic and a valid date are required."});
+   if(!validText(d.class_name,40)||!validText(d.subject,60)||!validText(d.topic,500)||!/^\d{4}-\d{2}-\d{2}$/.test(d.entry_date||""))return send(res,400,{error:"Class, subject, topic and a valid date are required."});
    const teacher=auth.profile.role==="teacher"?auth.user.id:d.teacher_user_id;
    if(!teacher)return send(res,400,{error:"A teacher account is required."});
    const assigned=await sb("/rest/v1/teacher_class_assignments?teacher_user_id=eq."+encodeURIComponent(teacher)+"&class_name=eq."+encodeURIComponent(d.class_name)+"&active=eq.true&select=id&limit=1",{token:auth.token});
