@@ -35,7 +35,7 @@ module.exports=async function handler(req,res){
    const keys={day:15,class_name:30,subject:80,teacher_name:120,room:40};
    for(const [key,max] of Object.entries(keys))if(d[key]!==undefined){if(key!=="room"&&!validText(d[key],max))return send(res,400,{error:"Invalid "+key+" value."});patch[key]=typeof d[key]==="string"?d[key].trim().slice(0,max):d[key]}
    if(d.period!==undefined){if(!Number.isInteger(Number(d.period))||Number(d.period)<1||Number(d.period)>16)return send(res,400,{error:"Period must be a whole number from 1 to 16."});patch.period=Number(d.period)}
-   for(const key of ["start_time","end_time"])if(d[key]!==undefined){if(!/^\d{2}:\d{2}$/.test(d[key]))return send(res,400,{error:"Invalid period time."});patch[key]=d[key]}
+   for(const key of ["start_time","end_time"])if(d[key]!==undefined){if(!/^\d{2}:\d{2}(:\d{2})?$/.test(d[key]))return send(res,400,{error:"Invalid period time."});patch[key]=d[key]}
    if(d.effective_from!==undefined){if(d.effective_from&&!/^\d{4}-\d{2}-\d{2}$/.test(d.effective_from))return send(res,400,{error:"Invalid effective date."});patch.effective_from=d.effective_from||null}
    if(d.teacher_user_id!==undefined)patch.teacher_user_id=d.teacher_user_id||null;
    const merged={...old,...patch};
