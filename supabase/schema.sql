@@ -150,3 +150,114 @@ with check (public.cbs_staff_role() in ('super_admin','principal','vice_principa
 grant select on public.website_cms_public to anon, authenticated;
 grant select, insert, update, delete on public.website_cms_drafts to authenticated;
 grant insert, update on public.website_cms_public to authenticated;
+
+
+-- Attendance: one official entry per student per date.
+create table if not exists public.teacher_class_assignments (
+  id uuid primary key default gen_random_uuid(),
+  teacher_user_id uuid not null references auth.users(id) on delete cascade,
+  class_name text not null,
+  subject text,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  unique (teacher_user_id,class_name,subject)
+);
+create table if not exists public.attendance_entries (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students(id),
+  attendance_date date not null,
+  class_name text not null,
+  status text not null check (status in ('present','absent','late','excused')),
+  note text,
+  marked_by uuid not null references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique(student_id,attendance_date)
+);
+create index if not exists attendance_date_class_idx on public.attendance_entries(attendance_date,class_name);
+alter table public.teacher_class_assignments enable row level security;
+alter table public.attendance_entries enable row level security;
+drop policy if exists "authorised staff read teacher assignments" on public.teacher_class_assignments;
+create policy "authorised staff read teacher assignments" on public.teacher_class_assignments for select to authenticated
+using (teacher_user_id=auth.uid() or public.cbs_staff_role() in ('super_admin','principal','vice_principal','office','timetable_admin_1'));
+drop policy if exists "admins manage teacher assignments" on public.teacher_class_assignments;
+create policy "admins manage teacher assignments" on public.teacher_class_assignments for all to authenticated
+using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1'))
+with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1'));
+drop policy if exists "staff read authorised attendance" on public.attendance_entries;
+create policy "staff read authorised attendance" on public.attendance_entries for select to authenticated
+using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=auth.uid() and a.class_name=attendance_entries.class_name and a.active=true));
+drop policy if exists "staff mark authorised attendance" on public.attendance_entries;
+create policy "staff mark authorised attendance" on public.attendance_entries for all to authenticated
+using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=auth.uid() and a.class_name=attendance_entries.class_name and a.active=true))
+with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=auth.uid() and a.class_name=attendance_entries.class_name and a.active=true));
+grant select on public.teacher_class_assignments to authenticated;
+grant select, insert, update on public.attendance_entries to authenticated;
+
+-- Fees and payments. Payment records are append-only for normal office users.
+create table if not exists public.fee_accounts (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students(id),
+  title text not null,
+  amount numeric(12,2) not null check (amount>0),
+  concession numeric(12,2) not null default 0 check (concession>=0 and concession<=amount),
+  due_date date not null,
+  created_by uuid not null references auth.users(id),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.fee_payments (
+  id uuid primary key default gen_random_uuid(),
+  account_id uuid not null references public.fee_accounts(id),
+  amount numeric(12,2) not null check (amount>0),
+  paid_at timestamptz not null default now(),
+  method text not null,
+  reference text,
+  received_by uuid not null references auth.users(id)
+);
+create index if not exists fee_accounts_student_idx on public.fee_accounts(student_id);
+create index if not exists fee_payments_account_idx on public.fee_payments(account_id);
+alter table public.fee_accounts enable row level security;
+alter table public.fee_payments enable row level security;
+drop policy if exists "office staff read fee accounts" on public.fee_accounts;
+create policy "office staff read fee accounts" on public.fee_accounts for select to authenticated using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office'));
+drop policy if exists "office staff create fee accounts" on public.fee_accounts;
+create policy "office staff create fee accounts" on public.fee_accounts for insert to authenticated with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office') and created_by=auth.uid());
+drop policy if exists "office staff read payments" on public.fee_payments;
+create policy "office staff read payments" on public.fee_payments for select to authenticated using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office'));
+drop policy if exists "office staff record payments" on public.fee_payments;
+create policy "office staff record payments" on public.fee_payments for insert to authenticated with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office') and received_by=auth.uid());
+grant select, insert on public.fee_accounts to authenticated;
+grant select, insert on public.fee_payments to authenticated;
+
+-- Timetable master: drafts are visible only to authorised timetable staff.
+create table if not exists public.timetable_entries (
+  id uuid primary key default gen_random_uuid(),
+  day text not null check (day in ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')),
+  period integer not null check (period between 1 and 16),
+  start_time time not null,
+  end_time time not null check (end_time>start_time),
+  class_name text not null,
+  subject text not null,
+  teacher_name text not null,
+  teacher_user_id uuid references auth.users(id),
+  room text,
+  effective_from date,
+  status text not null default 'draft' check (status in ('draft','published','cancelled')),
+  version integer not null default 1,
+  created_by uuid not null references auth.users(id),
+  created_at timestamptz not null default now()
+);
+create index if not exists timetable_day_period_idx on public.timetable_entries(day,period);
+create index if not exists timetable_teacher_idx on public.timetable_entries(teacher_user_id);
+alter table public.timetable_entries enable row level security;
+drop policy if exists "timetable staff read entries" on public.timetable_entries;
+create policy "timetable staff read entries" on public.timetable_entries for select to authenticated
+using (status='published' or public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2') or (public.cbs_staff_role()='teacher' and teacher_user_id=auth.uid()));
+drop policy if exists "timetable admins create entries" on public.timetable_entries;
+create policy "timetable admins create entries" on public.timetable_entries for insert to authenticated
+with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2') and created_by=auth.uid());
+drop policy if exists "timetable approvers update entries" on public.timetable_entries;
+create policy "timetable approvers update entries" on public.timetable_entries for update to authenticated
+using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'))
+with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'));
+grant select, insert, update on public.timetable_entries to authenticated;
