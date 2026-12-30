@@ -1,4 +1,4 @@
-const { send, sb, validText, validPhone, staff } = require("./_lib/cbs");
+const { send, sb, validText, validPhone, staff } = require("../lib/cbs");
 module.exports = async function handler(req, res) {
   try {
     if (req.method === "POST") {
