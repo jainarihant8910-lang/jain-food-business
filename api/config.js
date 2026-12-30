@@ -1,4 +1,4 @@
-const { send, configReady } = require("./_lib/cbs");
+const { send, configReady } = require("../lib/cbs");
 module.exports = function handler(req, res) {
   if (req.method !== "GET") return send(res, 405, { error: "Method not allowed." });
   if (!configReady()) return send(res, 503, { ready: false, message: "Backend setup is pending." });
