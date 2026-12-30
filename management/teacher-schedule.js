@@ -24,7 +24,7 @@ function liveTeacherPage(){
 async function loadLiveTeacher(){
  liveTeacherBusy=true;liveTeacherError="";renderView();
  try{const q=encodeURIComponent(liveTeacherDate),data=await Promise.all([teacherApi("/api/timetable"),teacherApi("/api/substitutions?date="+q),teacherApi("/api/notifications")]);liveTeacherRows=data[0].items||[];liveSubRows=data[1].items||[];liveNotices=data[2].items||[];liveTeacherLoaded=true}
- catch(e){liveTeacherError=e.message;liveTeacherLoaded=false}
+ catch(e){liveTeacherError=e.message;liveTeacherLoaded=true}
  liveTeacherBusy=false;renderView();
 }
 function bindLiveTeacher(){
