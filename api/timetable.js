@@ -22,20 +22,42 @@ module.exports=async function handler(req,res){
   }
   if(req.method==="PATCH"){
    const auth=await staff(req,editors);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
-   const d=req.body||{};if(!validText(d.id,50)||!["draft","published","cancelled"].includes(d.status))return send(res,400,{error:"Entry ID and valid status are required."});
-   if(d.status==="published"&&!["super_admin","principal","vice_principal","timetable_admin_1"].includes(auth.profile.role))return send(res,403,{error:"Only authorised timetable approvers can publish."});
-   const existing=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,day,period,start_time,end_time,class_name,teacher_name,room,status,version&limit=1",{token:auth.token});
+   const d=req.body||{};if(!validText(d.id,50))return send(res,400,{error:"Entry ID is required."});
+   const existing=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,day,period,start_time,end_time,class_name,subject,teacher_name,teacher_user_id,room,effective_from,status,version&limit=1",{token:auth.token});
    if(!existing.length)return send(res,404,{error:"Timetable entry not found."});
-   if(d.status==="published"){
-    const x=existing[0];
-    const peers=await sb("/rest/v1/timetable_entries?status=eq.published&day=eq."+encodeURIComponent(x.day)+"&select=id,period,start_time,end_time,class_name,teacher_name,room",{token:auth.token});
-    const overlap=peers.find(p=>p.id!==x.id&&p.start_time<x.end_time&&p.end_time>x.start_time&&(p.class_name===x.class_name||p.teacher_name===x.teacher_name||(x.room&&p.room===x.room)));
+   const old=existing[0],patch={};
+   if(d.status!==undefined&&!["draft","published","cancelled"].includes(d.status))return send(res,400,{error:"Invalid timetable status."});
+   if(d.status==="published"&&!["super_admin","principal","vice_principal","timetable_admin_1"].includes(auth.profile.role))return send(res,403,{error:"Only authorised timetable approvers can publish."});
+   const keys={day:15,class_name:30,subject:80,teacher_name:120,room:40};
+   for(const [key,max] of Object.entries(keys))if(d[key]!==undefined){if(key!=="room"&&!validText(d[key],max))return send(res,400,{error:"Invalid "+key+" value."});patch[key]=typeof d[key]==="string"?d[key].trim().slice(0,max):d[key]}
+   if(d.period!==undefined){if(!Number.isInteger(Number(d.period))||Number(d.period)<1||Number(d.period)>16)return send(res,400,{error:"Period must be a whole number from 1 to 16."});patch.period=Number(d.period)}
+   for(const key of ["start_time","end_time"])if(d[key]!==undefined){if(!/^\d{2}:\d{2}$/.test(d[key]))return send(res,400,{error:"Invalid period time."});patch[key]=d[key]}
+   if(d.effective_from!==undefined){if(d.effective_from&&!/^\d{4}-\d{2}-\d{2}$/.test(d.effective_from))return send(res,400,{error:"Invalid effective date."});patch.effective_from=d.effective_from||null}
+   if(d.teacher_user_id!==undefined)patch.teacher_user_id=d.teacher_user_id||null;
+   const merged={...old,...patch};
+   if(!validText(merged.day,15)||!Number.isInteger(Number(merged.period))||!validText(merged.class_name,30)||!validText(merged.subject,80)||!validText(merged.teacher_name,120)||!merged.start_time||!merged.end_time||merged.start_time>=merged.end_time)return send(res,400,{error:"The updated timetable entry is incomplete or invalid."});
+   if(Object.keys(patch).length&&old.status!=="draft")return send(res,409,{error:"Only draft timetable entries can be edited. Create a new version to change a published period."});
+   const nextStatus=d.status||old.status;
+   if(nextStatus==="published"){
+    const peers=await sb("/rest/v1/timetable_entries?status=eq.published&day=eq."+encodeURIComponent(merged.day)+"&select=id,start_time,end_time,class_name,teacher_name,room",{token:auth.token});
+    const overlap=peers.find(p=>p.id!==old.id&&p.start_time<merged.end_time&&p.end_time>merged.start_time&&(p.class_name===merged.class_name||p.teacher_name===merged.teacher_name||(merged.room&&p.room===merged.room)));
     if(overlap)return send(res,409,{error:"Publishing blocked: the class, teacher or room has an overlapping published period."});
    }
-   const saved=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,status,version",{method:"PATCH",token:auth.token,body:{status:d.status,version:(Number(existing[0].version)||1)+1},headers:{Prefer:"return=representation"}});
+   patch.status=nextStatus;patch.version=(Number(old.version)||1)+1;
+   const saved=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,day,period,start_time,end_time,class_name,subject,teacher_name,teacher_user_id,room,effective_from,status,version",{method:"PATCH",token:auth.token,body:patch,headers:{Prefer:"return=representation"}});
    if(!saved.length)return send(res,404,{error:"Timetable entry not found."});
-   await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"timetable.status",entity_type:"timetable_entry",entity_id:d.id,metadata:{status:d.status}}});
+   await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"timetable.update",entity_type:"timetable_entry",entity_id:d.id,metadata:{status:nextStatus,fields:Object.keys(patch)}}});
    return send(res,200,{item:saved[0]});
+  }
+  if(req.method==="DELETE"){
+   const auth=await staff(req,editors);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
+   const d=req.body||{};if(!validText(d.id,50))return send(res,400,{error:"Entry ID is required."});
+   const existing=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,status&limit=1",{token:auth.token});
+   if(!existing.length)return send(res,404,{error:"Timetable entry not found."});
+   if(existing[0].status!=="draft")return send(res,409,{error:"Only draft timetable entries can be deleted. Published periods must be cancelled, not erased."});
+   await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id),{method:"DELETE",token:auth.token});
+   await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"timetable.delete_draft",entity_type:"timetable_entry",entity_id:d.id,metadata:{}}});
+   return send(res,200,{deleted:true,id:d.id});
   }
   return send(res,405,{error:"Method not allowed."});
  }catch(e){return send(res,e.status&&e.status<500?e.status:500,{error:e.status?"Timetable request could not be completed.":"Timetable service unavailable."})}
