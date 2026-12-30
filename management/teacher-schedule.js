@@ -6,7 +6,7 @@ function page(){
 const people=[...new Set([...read('cbs_exam_assignments').map(x=>x.teacher),...read('cbs_timetable_v1').map(x=>x.teacher),...read('cbs_substitutions').flatMap(x=>[x.teacher,x.substitute]),'Demo Teacher A','Demo Teacher B','Demo Teacher C'])].filter(Boolean);
 if(!people.includes(teacher))teacher=people[0]||'Demo Teacher A';
 const changes=read('cbs_substitutions').filter(x=>x.substitute&&['Approved','Published'].includes(x.status));const rows=[];
-read('cbs_timetable_v1').filter(x=>x.status==='Published'&&x.teacher===teacher).forEach(x=>{const ch=changes.find(y=>y.className===x.className&&y.subject===x.subject&&String(y.period).toLowerCase()===String(x.period).toLowerCase()&&y.teacher===teacher);rows.push({...x,assignment:ch?'Covered by '+ch.substitute:'Regular period',temporary:!!ch})});
+const today=new Date().toISOString().slice(0,10);read('cbs_timetable_v1').filter(x=>x.status==='Published'&&x.teacher===teacher&&(!x.effectiveFrom||x.effectiveFrom<=today)).forEach(x=>rows.push({...x,assignment:'Regular period',temporary:false}));
 changes.filter(x=>x.substitute===teacher).forEach(x=>rows.push({day:x.day||'',date:x.date||'',period:x.period,startTime:x.startTime||'',endTime:x.endTime||'',className:x.className,subject:x.subject,room:x.room||'',assignment:'Approved substitute duty',temporary:true}));
 const order=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];rows.sort((a,b)=>order.indexOf(a.day)-order.indexOf(b.day)||String(a.period).localeCompare(String(b.period),undefined,{numeric:true}));
 let options=people.map(x=>'<option '+(x===teacher?'selected':'')+'>'+esc(x)+'</option>').join('');
