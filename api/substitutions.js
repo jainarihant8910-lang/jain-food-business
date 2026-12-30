@@ -1,0 +1,44 @@
+const {send,sb,staff,validText}=require("../lib/cbs");
+const viewers=["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","teacher","office"];
+const approvers=["super_admin","vice_principal","timetable_admin_1"];
+module.exports=async function handler(req,res){
+ try{
+  const auth=await staff(req,viewers);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
+  if(req.method==="GET"){
+   const q=new URL(req.url,"http://localhost").searchParams;let path="/rest/v1/substitution_assignments?select=id,duty_date,timetable_entry_id,absent_teacher_user_id,substitute_teacher_user_id,class_name,subject,period,start_time,end_time,room,status,reason,created_at,approved_at&order=duty_date.desc,period.asc&limit=1000";
+   if(q.get("date"))path+="&duty_date=eq."+encodeURIComponent(q.get("date"));
+   if(auth.profile.role==="teacher")path+="&or=(substitute_teacher_user_id.eq."+auth.user.id+",absent_teacher_user_id.eq."+auth.user.id+")";
+   return send(res,200,{items:await sb(path,{token:auth.token})});
+  }
+  if(req.method==="POST"){
+   if(!["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","office"].includes(auth.profile.role))return send(res,403,{error:"This role cannot create substitution assignments."});
+   const d=req.body||{},date=d.duty_date;
+   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date||"")||!validText(d.timetable_entry_id,50)||!validText(d.substitute_teacher_user_id,50)||!validText(d.reason,300))return send(res,400,{error:"Date, timetable period, substitute teacher and reason are required."});
+   const periods=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.timetable_entry_id)+"&status=eq.published&select=id,day,period,start_time,end_time,class_name,subject,teacher_name,teacher_user_id,room&limit=1",{token:auth.token});
+   if(!periods.length)return send(res,404,{error:"Published timetable period not found."});
+   const p=periods[0];if(!p.teacher_user_id)return send(res,409,{error:"The regular teacher account is not linked to this timetable period."});
+   if(p.teacher_user_id===d.substitute_teacher_user_id)return send(res,400,{error:"The regular teacher cannot be their own substitute."});
+   const candidate=await sb("/rest/v1/staff_profiles?user_id=eq."+encodeURIComponent(d.substitute_teacher_user_id)+"&active=eq.true&select=user_id,role,full_name&limit=1",{token:auth.token});
+   if(!candidate.length||candidate[0].role!=="teacher")return send(res,400,{error:"Choose an active teacher account as the substitute."});
+   const conflict=await sb("/rest/v1/substitution_assignments?duty_date=eq."+date+"&status=in.(pending,approved)&select=id,period,start_time,end_time,substitute_teacher_user_id",{token:auth.token});
+   if(conflict.some(x=>x.substitute_teacher_user_id===d.substitute_teacher_user_id&&x.start_time<p.end_time&&x.end_time>p.start_time))return send(res,409,{error:"The substitute already has a duty during this period."});
+   const timetableConflict=await sb("/rest/v1/timetable_entries?status=eq.published&teacher_user_id=eq."+encodeURIComponent(d.substitute_teacher_user_id)+"&day=eq."+encodeURIComponent(p.day)+"&select=id,start_time,end_time",{token:auth.token});
+   if(timetableConflict.some(x=>x.start_time<p.end_time&&x.end_time>p.start_time))return send(res,409,{error:"The substitute has a regular timetable commitment during this period."});
+   const saved=await sb("/rest/v1/substitution_assignments?select=id,duty_date,timetable_entry_id,absent_teacher_user_id,substitute_teacher_user_id,class_name,subject,period,start_time,end_time,room,status,reason,created_at",{method:"POST",token:auth.token,body:{duty_date:date,timetable_entry_id:p.id,absent_teacher_user_id:p.teacher_user_id,substitute_teacher_user_id:d.substitute_teacher_user_id,class_name:p.class_name,subject:p.subject,period:p.period,start_time:p.start_time,end_time:p.end_time,room:p.room,status:"pending",reason:d.reason.trim(),created_by:auth.user.id},headers:{Prefer:"return=representation"}});
+   await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"substitution.create",entity_type:"substitution_assignment",entity_id:saved[0]?.id,metadata:{date,period:p.period,class_name:p.class_name}}});
+   return send(res,201,{item:saved[0]});
+  }
+  if(req.method==="PATCH"){
+   const d=req.body||{};if(!validText(d.id,50)||!["approved","cancelled","rejected"].includes(d.status))return send(res,400,{error:"Assignment ID and valid decision are required."});
+   if(d.status==="approved"&&!approvers.includes(auth.profile.role))return send(res,403,{error:"Only the Vice Principal, Timetable Admin 1 or Super Admin can approve substitutions."});
+   if(d.status!=="approved"&&!approvers.includes(auth.profile.role)&&auth.profile.role!=="principal")return send(res,403,{error:"Not authorised to change this substitution."});
+   const rows=await sb("/rest/v1/substitution_assignments?id=eq."+encodeURIComponent(d.id)+"&select=id,status,duty_date,substitute_teacher_user_id,period,start_time,end_time&limit=1",{token:auth.token});
+   if(!rows.length)return send(res,404,{error:"Assignment not found."});
+   if(rows[0].status!=="pending"&&!(d.status==="cancelled"&&rows[0].status==="approved"))return send(res,409,{error:"This assignment cannot make that transition."});
+   const saved=await sb("/rest/v1/substitution_assignments?id=eq."+encodeURIComponent(d.id)+"&select=id,status,approved_at",{method:"PATCH",token:auth.token,body:{status:d.status,approved_by:auth.user.id,approved_at:d.status==="approved"?new Date().toISOString():null},headers:{Prefer:"return=representation"}});
+   await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"substitution."+d.status,entity_type:"substitution_assignment",entity_id:d.id,metadata:{status:d.status}}});
+   return send(res,200,{item:saved[0]});
+  }
+  return send(res,405,{error:"Method not allowed."});
+ }catch(e){return send(res,e.status&&e.status<500?e.status:500,{error:e.status?"Substitution request could not be completed.":"Substitution service unavailable."})}
+};
