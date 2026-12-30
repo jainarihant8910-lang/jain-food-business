@@ -8,7 +8,7 @@
   const classes=()=>[...new Set(studentList().map(s=>s.className).filter(Boolean))].sort();
   const save=()=>localStorage.setItem(KEY,JSON.stringify(records));
   const selected=()=>({date:document.getElementById("attDate")?.value||today(),className:document.getElementById("attClass")?.value||classes()[0]||""});
-  const getRows=(date,cls)=>studentRows.filter(s=>s[2]===cls).map(s=>{const r=records.find(x=>x.date===date&&x.className===cls&&x.id===s[1]);return {name:s[0],id:s[1],status:r?.status||"Unmarked",note:r?.note||""}});
+  const getRows=(date,cls)=>studentList().filter(s=>s.className===cls&&s.status!=="Withdrawn"&&s.status!=="Transferred").map(s=>{const r=records.find(x=>x.date===date&&x.className===cls&&x.id===s.id);return {name:s.name,id:s.id,status:r?.status||"Unmarked",note:r?.note||""}});
   function attendancePage(){
     const date=localStorage.getItem("cbs_att_selected_date")||today(),cls=localStorage.getItem("cbs_att_selected_class")||classes()[0]||"";
     const rows=getRows(date,cls),marked=rows.filter(x=>x.status!=="Unmarked"),present=rows.filter(x=>x.status==="Present").length,absent=rows.filter(x=>x.status==="Absent").length,late=rows.filter(x=>x.status==="Late").length,excused=rows.filter(x=>x.status==="Excused").length;
