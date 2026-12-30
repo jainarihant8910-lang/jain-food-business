@@ -24,7 +24,7 @@ module.exports=async function handler(req,res){
    const auth=await staff(req,editors);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    const d=req.body||{};if(!validText(d.id,50)||!["draft","published","cancelled"].includes(d.status))return send(res,400,{error:"Entry ID and valid status are required."});
    if(d.status==="published"&&!["super_admin","principal","vice_principal","timetable_admin_1"].includes(auth.profile.role))return send(res,403,{error:"Only authorised timetable approvers can publish."});
-   const existing=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,day,period,start_time,end_time,class_name,teacher_name,room,status&limit=1",{token:auth.token});
+   const existing=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.id)+"&select=id,day,period,start_time,end_time,class_name,teacher_name,room,status,version&limit=1",{token:auth.token});
    if(!existing.length)return send(res,404,{error:"Timetable entry not found."});
    if(d.status==="published"){
     const x=existing[0];
