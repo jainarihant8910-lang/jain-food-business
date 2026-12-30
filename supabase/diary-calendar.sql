@@ -41,3 +41,21 @@ create policy "leaders publish diary" on public.diary_entries for update to auth
 using(public.cbs_staff_role() in ('super_admin','principal','vice_principal'))
 with check(public.cbs_staff_role() in ('super_admin','principal','vice_principal'));
 grant select,insert,update on public.diary_entries to authenticated;
+
+-- Restrict diary updates to the publication metadata columns.
+revoke update on public.diary_entries from authenticated;
+grant update(status,published_by,published_at) on public.diary_entries to authenticated;
+create or replace function public.cbs_guard_diary_transition()
+returns trigger language plpgsql set search_path=public
+as $$
+begin
+ if old.status='draft' and new.status in ('draft','published')
+   and public.cbs_staff_role() in ('super_admin','principal','vice_principal') then
+  return new;
+ end if;
+ raise exception 'invalid_diary_transition' using errcode='42501';
+end;
+$$;
+drop trigger if exists cbs_diary_transition_guard on public.diary_entries;
+create trigger cbs_diary_transition_guard before update on public.diary_entries
+for each row execute function public.cbs_guard_diary_transition();
