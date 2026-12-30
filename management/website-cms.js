@@ -15,7 +15,7 @@
  const safeUrl=v=>{v=String(v||"").trim();return /^(https?:\/\/|#[a-zA-Z0-9_-]+|\/)/.test(v)?v:""};
  const get=()=>{const x=read(DKEY)||read(PKEY);if(!Array.isArray(x))return base.map(o=>({...o}));const by=new Map(x.map(o=>[o.id,o]));return base.map(o=>({...o,...(by.get(o.id)||{})})).concat(x.filter(o=>!base.some(b=>b.id===o.id)))};
  const sorted=()=>get().sort((a,b)=>Number(a.order)-Number(b.order));
- let selected="home",undo=[],redo=[];
+ let selected="home",undo=[],redo=[],remoteLoaded=false;
  const snap=()=>JSON.stringify(sorted());
  const remember=()=>{undo.push(snap());if(undo.length>30)undo.shift();redo=[]};
  const num=(v,lo,hi)=>Math.max(lo,Math.min(hi,Number(v)||lo));
@@ -48,16 +48,17 @@
   localStorage.setItem(DKEY,JSON.stringify(list));return true;
  }
  function $(id){return document.getElementById(id)}
+ async function remote(path,method="GET",body){const token=window.CBSAuth?.token;if(!token)throw new Error("Staff session missing.");const r=await fetch(path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"CMS server request failed.");return d}
  const prevPage=cbsModulePage;cbsModulePage=function(n){return n==="Website Editor"?page():prevPage(n)};
- const prevBind=cbsBind;cbsBind=function(){prevBind();if(current!=="Website Editor")return;
+ const prevBind=cbsBind;cbsBind=function(){prevBind();if(current!=="Website Editor")return;if(!remoteLoaded){remoteLoaded=true;(async()=>{try{const data=await remote("/api/cms");if(Array.isArray(data.published))localStorage.setItem(PKEY,JSON.stringify(data.published));else localStorage.removeItem(PKEY);if(Array.isArray(data.draft))localStorage.setItem(DKEY,JSON.stringify(data.draft));else localStorage.removeItem(DKEY);renderView()}catch(e){toast("Server CMS could not load: "+e.message)}})();return}
   document.querySelectorAll("[data-cms-select]").forEach(b=>b.onclick=()=>{saveEditor();selected=b.dataset.cmsSelect;renderView()});
   document.querySelectorAll("[data-cms-up],[data-cms-down]").forEach(b=>b.onclick=()=>{saveEditor();const list=sorted(),i=list.findIndex(x=>x.id===(b.dataset.cmsUp||b.dataset.cmsDown)),j=i+(b.dataset.cmsUp?-1:1);if(i<0||j<0||j>=list.length)return;remember();const t=list[i].order;list[i].order=list[j].order;list[j].order=t;localStorage.setItem(DKEY,JSON.stringify(list));renderView()});
   document.querySelectorAll("[data-cms-delete]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this custom section from the draft?"))return;remember();const list=sorted().filter(x=>x.id!==b.dataset.cmsDelete);localStorage.setItem(DKEY,JSON.stringify(list));selected=list[0]?.id||"home";renderView()});
   $("cmsApply")?.addEventListener("click",()=>{saveEditor();toast("Section settings applied to draft.");renderView()});
   $("cmsPreview")?.addEventListener("click",()=>{saveEditor();const s=sorted().find(x=>x.id===selected);const box=$("cmsPreviewBox");box.style.backgroundColor=s.background;box.style.backgroundImage=s.imageUrl?"linear-gradient(#102b4666,#102b4666),url("+s.imageUrl+")":"none";box.style.backgroundSize="cover";box.style.textAlign=s.align;box.style.padding=s.padding+"px";box.innerHTML="<div class='eyebrow'>"+esc(s.eyebrow)+"</div><h2>"+esc(s.title)+"</h2><p>"+esc(s.body)+"</p><b>"+esc(s.button)+"</b>";toast("Preview updated.")});
-  $("cmsSave")?.addEventListener("click",()=>{saveEditor();toast("Draft saved locally.")});
-  $("cmsPublish")?.addEventListener("click",()=>{saveEditor();const list=sorted(),v=read(VKEY)||[];v.push({at:new Date().toISOString(),count:list.length,data:list});localStorage.setItem(VKEY,JSON.stringify(v.slice(-20)));localStorage.setItem(PKEY,JSON.stringify(list));localStorage.removeItem(DKEY);toast("Published to this browser's public preview.");renderView()});
-  $("cmsReset")?.addEventListener("click",()=>{if(confirm("Discard the current local draft?")){localStorage.removeItem(DKEY);undo=[];redo=[];renderView();toast("Draft discarded.")}});
+  $("cmsSave")?.addEventListener("click",async()=>{saveEditor();try{await remote("/api/cms","PUT",{content:sorted()});toast("Draft saved to the school database.")}catch(e){toast("Draft remains local; server save failed: "+e.message)}});
+  $("cmsPublish")?.addEventListener("click",async()=>{saveEditor();const list=sorted();try{await remote("/api/cms","PUT",{content:list});await remote("/api/cms","POST");const v=read(VKEY)||[];v.push({at:new Date().toISOString(),count:list.length,data:list});localStorage.setItem(VKEY,JSON.stringify(v.slice(-20)));localStorage.setItem(PKEY,JSON.stringify(list));localStorage.removeItem(DKEY);toast("Published to the live school website database.");renderView()}catch(e){toast("Publish failed; draft is retained: "+e.message)}});
+  $("cmsReset")?.addEventListener("click",async()=>{if(confirm("Discard the saved server draft?")){try{await remote("/api/cms","DELETE");localStorage.removeItem(DKEY);undo=[];redo=[];renderView();toast("Server draft discarded.")}catch(e){toast("Could not discard server draft: "+e.message)}}});
   $("cmsUndo")?.addEventListener("click",()=>{if(!undo.length)return;redo.push(snap());const previous=undo.pop();localStorage.setItem(DKEY,previous);renderView()});
   $("cmsRedo")?.addEventListener("click",()=>{if(!redo.length)return;undo.push(snap());localStorage.setItem(DKEY,redo.pop());renderView()});
   $("cmsAdd")?.addEventListener("click",()=>{saveEditor();remember();const list=sorted(),id="custom-"+Date.now();list.push({id,name:"New content section",visible:true,order:list.length,eyebrow:"CBS PUBLIC SCHOOL",title:"Add your heading",body:"Write your content here.",button:"",buttonUrl:"",background:"#ffffff",align:"left",padding:70,width:900,imageUrl:"",custom:true});localStorage.setItem(DKEY,JSON.stringify(list));selected=id;renderView()});
