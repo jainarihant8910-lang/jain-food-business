@@ -46,3 +46,5 @@ Before production use, the school must authorise the project and provide an appr
 4. Attendance, fee records, homework/diary, staff leave and calendar.
 5. Full visual website editor with drafts, preview, version history and publishing permissions.
 6. Parent/student/teacher portals, secure backend and operational reports.
+
+- Academic sessions and student promotion: session register, date ranges, active-session selection, class strength, bulk student promotion/retention/transfer decisions, student profile update integration and CSV promotion history (browser-only demo).
