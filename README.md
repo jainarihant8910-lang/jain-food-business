@@ -52,3 +52,5 @@ Before production use, the school must authorise the project and provide an appr
 - Annual school report builder: selectable reporting period, student strength by class, attendance rate from marked records, published examination summaries, fee collections and current outstanding balance, staff/leave, diary and published event counts, print view and CSV export (browser-only demonstration; uses available local records).
 
 - Student withdrawal and transfer desk: submit exit requests, record reasons and supporting-document checklist, review and approve requests, flag indicative outstanding fee balances, complete exit decisions, retain student profiles and export the register (browser-only demo; no official certificate issuance).
+
+- School document register: metadata-only records, categories and folders, owner/reference/tags, review and expiry dates, draft/pending/approved/archived states, metadata version history, overdue review indicators, search/filter and CSV export (browser-only; no file upload or secure storage).
