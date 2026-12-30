@@ -1,6 +1,22 @@
-document.getElementById("menu").addEventListener("click",()=>document.getElementById("nav").classList.toggle("open"));document.getElementById("enquiryForm").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const rows=JSON.parse(localStorage.getItem("cbs_public_enquiries")||"[]");rows.unshift({...d,receivedAt:new Date().toISOString(),reference:"CBS-ENQ-"+Date.now().toString().slice(-6)});localStorage.setItem("cbs_public_enquiries",JSON.stringify(rows));document.getElementById("formMessage").textContent="Demo enquiry saved in this browser. No message was sent to the school.";e.target.reset()});
-document.getElementById("applicationForm")?.addEventListener("submit",e=>{e.preventDefault();const form=e.target,d=Object.fromEntries(new FormData(form));d.documents=[...form.querySelectorAll("input[name='documents']:checked")].map(x=>x.value);d.reference="CBS-APP-"+Date.now().toString().slice(-7);d.status="Application received";d.receivedAt=new Date().toISOString();const rows=JSON.parse(localStorage.getItem("cbs_admission_applications_v1")||"[]");rows.unshift(d);localStorage.setItem("cbs_admission_applications_v1",JSON.stringify(rows));document.getElementById("applicationMessage").textContent="Demo application recorded. Reference: "+d.reference+". This record remains in this browser only; the school has not received it.";form.reset()});
-
+async function cbsSubmit(form,endpoint,messageId,successLabel){
+ const message=document.getElementById(messageId),button=form.querySelector("button[type='submit']");
+ const data=Object.fromEntries(new FormData(form));
+ data.website=form.querySelector("[name='website']")?.value||"";
+ if(endpoint==="/api/applications")data.documents=[...form.querySelectorAll("input[name='documents']:checked")].map(x=>x.value);
+ if(button){button.disabled=true;button.textContent="Submitting…"}
+ message.textContent="";
+ try{
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Submission failed. Please try again.");
+  message.textContent=successLabel+(result.reference?" Reference: "+result.reference:"");
+  form.reset();
+ }catch(error){message.textContent=error.message+" Please contact the school office if this continues."}
+ finally{if(button){button.disabled=false;button.textContent=endpoint==="/api/enquiries"?"Submit enquiry":"Submit application"}}
+}
+document.getElementById("menu")?.addEventListener("click",()=>document.getElementById("nav")?.classList.toggle("open"));
+document.getElementById("enquiryForm")?.addEventListener("submit",e=>{e.preventDefault();cbsSubmit(e.target,"/api/enquiries","formMessage","Your enquiry was submitted to the admissions system.")});
+document.getElementById("applicationForm")?.addEventListener("submit",e=>{e.preventDefault();cbsSubmit(e.target,"/api/applications","applicationMessage","Your application was submitted to the admissions system.")});
 (function(){
  try{
   const data=JSON.parse(localStorage.getItem("cbs_website_cms_v1")||"null");
