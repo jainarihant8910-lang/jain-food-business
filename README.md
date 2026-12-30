@@ -56,3 +56,5 @@ Before production use, the school must authorise the project and provide an appr
 - School document register: metadata-only records, categories and folders, owner/reference/tags, review and expiry dates, draft/pending/approved/archived states, metadata version history, overdue review indicators, search/filter and CSV export (browser-only; no file upload or secure storage).
 
 - School command dashboard: dynamic browser-local summaries for student profiles, staff, daily attendance, fee ledger, exam marks, pending substitutions and leave, overdue document reviews, upcoming published calendar events, and quick navigation (prototype metrics only; not verified school-wide data).
+
+- Automatic class and section allocation: configure target-grade sections and maximum capacity, load source-class students, generate balanced allocation previews using existing section strength, block over-capacity allocations, review before applying, update student profiles with progression history, and export allocation history (browser-only prototype; no secure approval or audit controls).
