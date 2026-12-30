@@ -108,3 +108,8 @@ Do not enter real student, parent, staff, marks, fee or medical information unti
 Never put a Supabase service-role key, database password, private API key or staff password in GitHub. Do not share credentials in chat. The public anon key is intentionally used by the client and is safe only when RLS policies are correctly enabled.
 
 This repository does not contain a live database credential and cannot activate the backend until the school-owned Supabase and Vercel setup steps above are completed.
+
+
+### Teacher class and subject assignments
+
+Apply `supabase/teacher-assignments.sql` after the main schema. It grants authorised timetable managers read access to active staff profiles and teacher assignments, while teachers retain access to their own assignment records. `api/teacher-assignments.js` provides authenticated assignment listing, creation and deactivation. Teacher Auth accounts must be provisioned by the school first; this API does not create login accounts.
