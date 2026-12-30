@@ -148,5 +148,5 @@ create policy "website editors update published cms" on public.website_cms_publi
 using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'))
 with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'));
 grant select on public.website_cms_public to anon, authenticated;
-grant select, insert, update on public.website_cms_drafts to authenticated;
+grant select, insert, update, delete on public.website_cms_drafts to authenticated;
 grant insert, update on public.website_cms_public to authenticated;
