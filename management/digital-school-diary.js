@@ -1,0 +1,50 @@
+/* CBS digital school diary and homework prototype. Local browser storage only; not an official school record. */
+(function(){
+  const KEY="cbs_school_diary_v1";
+  let entries=[];try{entries=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{}
+  const $=id=>document.getElementById(id);
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+  const save=()=>localStorage.setItem(KEY,JSON.stringify(entries));
+  const students=()=>window.CBSStudentProfiles?window.CBSStudentProfiles():studentRows.map(s=>({id:s[1],name:s[0],className:s[2],status:s[3]}));
+  const classes=()=>[...new Set(students().map(s=>s.className).filter(Boolean))].sort();
+  const fmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-IN"):"—";
+  const subjects=["English","Hindi","Mathematics","Physics","Chemistry","Biology","Science","Social Science","Computer Science","Physical Education","Other"];
+  function field(label,id,value="",type="text",required=true){return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${esc(value)}" ${required?"required":""}></div>`}
+  function statusPill(status){return `<span class="pill ${status==="Published"?"":"amber"}">${status}</span>`}
+  function filtered(){const q=($("diarySearch")?.value||"").toLowerCase(),cls=$("diaryClassFilter")?.value||"All",st=$("diaryStatusFilter")?.value||"All";return entries.map((e,i)=>({e,i})).filter(({e})=>(cls==="All"||e.className===cls)&&(st==="All"||e.status===st)&&(!q||[e.className,e.subject,e.teacher,e.topic,e.homework,e.unit].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.e.date.localeCompare(a.e.date))}
+  function diaryTable(rows){return rows.length?`<table><thead><tr><th>Date</th><th>Class</th><th>Subject / teacher</th><th>Daily topic</th><th>Homework / due</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows.map(({e,i})=>`<tr><td>${fmt(e.date)}</td><td><b>${esc(e.className)}</b></td><td>${esc(e.subject)}<small style="display:block">${esc(e.teacher||"—")}</small></td><td>${esc(e.topic)}</td><td>${esc(e.homework||"—")}<small style="display:block">Due: ${fmt(e.dueDate)}</small></td><td>${statusPill(e.status)}</td><td><button class="link-btn" data-diary-edit="${i}">Edit</button> <button class="link-btn" data-diary-toggle="${i}">${e.status==="Published"?"Unpublish":"Publish"}</button> <button class="link-btn" data-diary-delete="${i}">Delete</button></td></tr>`).join("")}</tbody></table>`:"<div class='empty'>No diary entries match these filters.</div>"}
+  function page(){
+    const published=entries.filter(e=>e.status==="Published").length,drafts=entries.length-published,classesList=classes();
+    const selected=classesList[0]||"";
+    return `<div class="stats">${stat("DIARY ENTRIES",entries.length,"Saved lesson records","▣")}${stat("PUBLISHED",published,"Visible in demo diary","✓")}${stat("DRAFTS",drafts,"Not published","✎")}${stat("CLASSES",classesList.length,"From student register","♙")}</div>
+    <div class="panel"><div class="panel-head"><div><h2>Create daily diary entry</h2><p>Record what was taught, homework assigned and syllabus coverage.</p></div></div>
+    <div class="form-grid">
+      <div class="field"><label for="diaryDate">Date</label><input id="diaryDate" type="date" value="${today()}" required></div>
+      <div class="field"><label for="diaryClass">Class / section</label><select id="diaryClass">${classesList.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>
+      <div class="field"><label for="diarySubject">Subject</label><select id="diarySubject">${subjects.map(s=>`<option>${s}</option>`).join("")}</select></div>
+      ${field("Teacher name","diaryTeacher","","text",false)}
+      ${field("Chapter / unit","diaryUnit")}
+      ${field("Lesson topic taught","diaryTopic")}
+      <div class="field full"><label for="diaryHomework">Homework / classwork assigned</label><textarea id="diaryHomework" rows="3" placeholder="Describe work assigned. Leave blank if none."></textarea></div>
+      <div class="field"><label for="diaryDue">Homework due date</label><input id="diaryDue" type="date"></div>
+      <div class="field"><label for="diaryCoverage">Syllabus coverage</label><select id="diaryCoverage"><option value="Started">Started</option><option value="In progress">In progress</option><option value="Completed">Completed</option><option value="Revision">Revision</option></select></div>
+      <div class="field full"><label for="diaryNotes">Class activity / teacher notes (optional)</label><textarea id="diaryNotes" rows="2" placeholder="Optional academic notes"></textarea></div>
+    </div>
+    <div class="toolbar" style="margin-top:14px;margin-bottom:0"><button class="primary" id="diarySaveDraft">Save as draft</button><button class="secondary" id="diaryPublish">Save and publish</button><span style="font-size:10px;color:#8795a1">Publishing is simulated in this browser.</span></div></div>
+    <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Digital school diary register</h2><p>Review, edit, publish or remove saved lesson entries.</p></div></div>
+    <div class="toolbar"><input class="search" id="diarySearch" placeholder="Search topic, homework, subject or teacher…"><select class="filter" id="diaryClassFilter"><option value="All">All classes</option>${classesList.map(c=>`<option>${esc(c)}</option>`).join("")}</select><select class="filter" id="diaryStatusFilter"><option value="All">All statuses</option><option>Draft</option><option>Published</option></select><button class="secondary" id="diaryExport">Export CSV</button></div>
+    <div class="table-wrap" id="diaryRows">${diaryTable(filtered())}</div></div>
+    <div class="notice" style="margin-top:14px">Prototype limitation: diary entries are saved only in this browser. There is no teacher login, parent/student access, notification delivery or server-side publishing permission.</div>`;
+  }
+  function readForm(){return {date:$("diaryDate").value,className:$("diaryClass").value,subject:$("diarySubject").value,teacher:$("diaryTeacher").value.trim(),unit:$("diaryUnit").value.trim(),topic:$("diaryTopic").value.trim(),homework:$("diaryHomework").value.trim(),dueDate:$("diaryDue").value,coverage:$("diaryCoverage").value,notes:$("diaryNotes").value.trim()}}
+  function clearForm(){["diaryUnit","diaryTopic","diaryHomework","diaryDue","diaryNotes","diaryTeacher"].forEach(id=>$(id).value="");$("diaryDate").value=today();$("diaryCoverage").value="Started"}
+  function saveEntry(status,editIndex=null){const d=readForm();if(!d.date||!d.className||!d.topic){toast("Date, class and lesson topic are required.");return}if(d.dueDate&&d.dueDate<d.date){toast("Homework due date cannot be before the lesson date.");return}const old=editIndex===null?null:entries[editIndex];const item={...d,id:old?.id||"CBS-DIARY-"+Date.now(),status,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};if(editIndex===null)entries.unshift(item);else entries[editIndex]=item;save();renderView();toast(status==="Published"?"Diary entry published in this browser.":"Diary draft saved in this browser.")}
+  function editEntry(i){const e=entries[i];if(!e)return;$("diaryDate").value=e.date;$("diaryClass").value=e.className;$("diarySubject").value=e.subject;$("diaryTeacher").value=e.teacher||"";$("diaryUnit").value=e.unit||"";$("diaryTopic").value=e.topic;$("diaryHomework").value=e.homework||"";$("diaryDue").value=e.dueDate||"";$("diaryCoverage").value=e.coverage||"Started";$("diaryNotes").value=e.notes||"";const saveBtn=$("diarySaveDraft"),pubBtn=$("diaryPublish");saveBtn.textContent="Update draft";pubBtn.textContent="Update and publish";saveBtn.onclick=()=>saveEntry("Draft",i);pubBtn.onclick=()=>saveEntry("Published",i);$("diaryTopic").focus();toast("Entry loaded into the form for editing.")}
+  function refresh(){const box=$("diaryRows");if(box)box.innerHTML=diaryTable(filtered());bindRows()}
+  function bindRows(){document.querySelectorAll("[data-diary-edit]").forEach(b=>b.onclick=()=>editEntry(+b.dataset.diaryEdit));document.querySelectorAll("[data-diary-toggle]").forEach(b=>b.onclick=()=>{const e=entries[+b.dataset.diaryToggle];if(!e)return;e.status=e.status==="Published"?"Draft":"Published";e.updatedAt=new Date().toISOString();save();renderView();toast("Entry status updated in this browser.")});document.querySelectorAll("[data-diary-delete]").forEach(b=>b.onclick=()=>{const i=+b.dataset.diaryDelete;if(confirm("Delete this demo diary entry?")){entries.splice(i,1);save();renderView()}})}
+  function exportCsv(){const rows=filtered();if(!rows.length){toast("No diary entries to export.");return}const cols=["date","className","subject","teacher","unit","topic","homework","dueDate","coverage","notes","status"];const csv=[cols.join(","),...rows.map(({e})=>cols.map(k=>'"'+String(e[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="cbs-digital-school-diary.csv";a.click();URL.revokeObjectURL(a.href)}
+  const previousPage=cbsModulePage;cbsModulePage=function(n){return n==="Homework & Diary"?page():previousPage(n)};
+  const previousBind=cbsBind;cbsBind=function(){previousBind();if(current!=="Homework & Diary")return;$("diarySaveDraft")?.addEventListener("click",()=>saveEntry("Draft"));$("diaryPublish")?.addEventListener("click",()=>saveEntry("Published"));$("diarySearch")?.addEventListener("input",refresh);$("diaryClassFilter")?.addEventListener("change",refresh);$("diaryStatusFilter")?.addEventListener("change",refresh);$("diaryExport")?.addEventListener("click",exportCsv);bindRows()};
+  renderView();
+})();
