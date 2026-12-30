@@ -18,6 +18,7 @@ This repository has been repurposed for CBS Public School, Dayalbagh, Agra. The 
 - Student document checklist (metadata only; no files uploaded)
 - Printable demo result cards using published marks, plus printable student register
 - Examination workflow with marks draft, teacher submission, examination approval, publication and bulk report-card printing (simulated in browser)
+- Teacher-to-class/subject/exam assignment register, assignment-matched marks entry and correction-request tracking (simulated in browser)
 - Student and other module demo records
 - Local-browser record add/edit/delete and CSV export for supported modules
 - Timetable preview and substitution approval demonstration
