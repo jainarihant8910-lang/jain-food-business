@@ -37,7 +37,7 @@
 - `admissions`
 - `office`
 
-The initial API currently permits admissions staff, office, principal, vice principal and super admin to read admissions records. Student read access is available to the listed academic/office roles. Student create/update access is restricted to super admin, principal, vice principal and office. Timetable roles are enforced in the timetable API: VP, Principal, Timetable Admin 1 and Super Admin can publish; Timetable Admin 2 can prepare drafts but cannot publish. Teachers can view only their own assigned timetable entries. Attendance teacher access depends on active teacher-class assignments.
+The initial API currently permits admissions staff, office, principal, vice principal and super admin to read admissions records. Student read access is available to the listed academic/office roles. Student create/update access is restricted to super admin, principal, vice principal and office. Timetable roles are enforced in the timetable API: VP, Principal, Timetable Admin 1 and Super Admin can publish; Timetable Admin 2 can prepare drafts but cannot publish. Teachers can view only their own assigned timetable entries. Attendance and teacher exam-entry access depend on active teacher-class and subject assignments. Exam marks follow draft → submitted → approved → published; only Principal, Vice Principal and Super Admin can approve/publish.
 
 ## API routes added
 
@@ -60,6 +60,9 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - `GET /api/timetable` — protected published timetable and authorised staff views.
 - `POST /api/timetable` — create a timetable draft with conflict checks.
 - `PATCH /api/timetable` — change timetable status; publishing checks class, teacher and room overlaps.
+- `GET /api/exams` — protected exam marks list.
+- `POST /api/exams` — create teacher-entered marks, restricted by class/subject assignment.
+- `PATCH /api/exams` — submit, approve and publish marks with role and transition checks.
 - `GET /api/students` — protected student list.
 - `POST /api/students` — protected student creation.
 - `PATCH /api/students` — protected student update.
@@ -70,8 +73,8 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - The staff portal has a Supabase sign-in gate and a live backend data workspace.
 - Student, admissions and website CMS database tables and RLS policies are included.
 - Website CMS drafts and published content now use the backend when deployed; local browser storage remains a fallback for the public page.
-- Attendance, fee and timetable server APIs and database tables have now been added. The existing attendance, fees and timetable screens still need to be connected to these APIs; do not assume their legacy browser-local buttons write to the backend.
-- Exams/results, substitutions, diary, staff and calendar modules still contain browser-local prototype workflows.
+- Attendance, fee, timetable and exam marks server APIs and database tables have now been added. The existing attendance, fees and timetable screens still need to be connected to these APIs; do not assume their legacy browser-local buttons write to the backend.
+- The existing exam/result screens, substitutions, diary, staff and calendar modules still contain browser-local prototype workflows and are not yet connected to these APIs.
 - Application document checkboxes record document readiness only. Actual file uploads and private storage policies are not yet implemented.
 - Attendance, fee and timetable APIs append audit events for key writes. The audit table is not yet immutable against privileged database administrators, and not every legacy workflow is covered.
 - Rate limiting, CAPTCHA, email/SMS delivery, automated backups, monitoring and formal security testing are still required before public production use.
