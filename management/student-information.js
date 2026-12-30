@@ -26,7 +26,7 @@
     document.querySelectorAll("[data-sis-docdel]").forEach(b=>b.onclick=()=>{p.documents.splice(Number(b.dataset.sisDocdel),1);save();close();documentPanel(index)});
   }
   function resultCard(index){
-    const p=profiles[index],marks=JSON.parse(localStorage.getItem("cbs_marks")||"[]").filter(m=>m.id===p.id);
+    const p=profiles[index],marks=JSON.parse(localStorage.getItem("cbs_marks")||"[]").filter(m=>m.id===p.id && m.status==="Published");
     const rows=marks.map(m=>`<tr><td>${esc(m.subject)}</td><td>${esc(m.exam)}</td><td>${m.marks} / ${m.max}</td><td>${(m.marks/m.max*100).toFixed(1)}%</td></tr>`).join("");
     const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print the demo result card.");return}
     w.document.write(`<!doctype html><html><head><title>Demo result card</title><style>body{font:14px Arial;padding:32px;color:#182b3b}h1,h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border:1px solid #9aa;padding:10px;text-align:left}.note{margin-top:28px;font-size:12px;color:#555}</style></head><body><h1>CBS PUBLIC SCHOOL</h1><h2>DEMO RESULT CARD</h2><p><b>Student:</b> ${esc(p.name)} &nbsp; <b>Admission ID:</b> ${esc(p.id)}</p><p><b>Class / Section:</b> ${esc(p.className)} &nbsp; <b>Session:</b> 2026–27</p><table><thead><tr><th>Subject</th><th>Examination</th><th>Marks</th><th>Percentage</th></tr></thead><tbody>${rows||"<tr><td colspan='4'>No marks entered for this student.</td></tr>"}</tbody></table><p class="note">Prototype output only. Not an official school result. Marks shown are demo drafts and have not been approved or published.</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
