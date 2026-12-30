@@ -18,7 +18,7 @@
   }
   function livePage(){
     const date=liveDate||today(),cls=liveClass||liveClasses[0]||"";
-    return "<div class='panel'><div class='panel-head'><div><h2>Official attendance register</h2><p>Records are read from and saved to the school database.</p></div></div>"+
+    return "<div class='panel'><div class='panel-head'><div><h2>Official attendance register</h2><p>Records are read from and saved to the school database.</p></div><button class='secondary' id='attRefresh'>Refresh</button></div>"+
       (liveError?"<div class='notice' style='color:#963838'>"+esc(liveError)+"</div>":"")+
       (liveBusy?"<div class='notice'>Loading authorised student and attendance records…</div>":"")+
       "<div class='toolbar'><div class='field'><label>Date</label><input type='date' id='attDate' value='"+esc(date)+"'></div><div class='field'><label>Class / section</label><select id='attClass'>"+liveClasses.map(x=>"<option value='"+esc(x)+"' "+(x===cls?"selected":"")+">"+esc(x)+"</option>").join("")+"</select></div><button class='secondary' id='attAllPresent'>Mark all present</button><button class='secondary' id='attPrint'>Print register</button></div>"+
@@ -48,13 +48,14 @@
       liveClasses=result[1].classes?.length?result[1].classes:[...new Set(liveStudents.map(s=>s.class_name).filter(Boolean))].sort();
       if(!liveClasses.includes(liveClass))liveClass=liveClasses[0]||"";
       liveLoaded=true;
-    }catch(e){liveError=e.message;liveLoaded=false}
+    }catch(e){liveError=e.message;liveLoaded=true}
     liveBusy=false;renderView();
   }
   function bindLive(){
     const date=document.getElementById("attDate"),cls=document.getElementById("attClass");
     const change=()=>loadLive(date?.value||today(),cls?.value||"");
     date?.addEventListener("change",change);cls?.addEventListener("change",change);
+    document.getElementById("attRefresh")?.addEventListener("click",()=>loadLive(liveDate,liveClass));
     document.getElementById("attAllPresent")?.addEventListener("click",()=>document.querySelectorAll(".att-status").forEach(x=>x.value="present"));
     document.getElementById("attSave")?.addEventListener("click",async()=>{
       const d=document.getElementById("attDate")?.value||liveDate,cl=document.getElementById("attClass")?.value||liveClass;
