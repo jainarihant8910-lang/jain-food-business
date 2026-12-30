@@ -110,3 +110,43 @@ grant select, insert on public.audit_events to authenticated;
 
 -- Do not add a public signup policy. Create staff accounts through the trusted
 -- Supabase dashboard, then insert matching staff_profiles rows with approved roles.
+
+
+-- Website CMS: public readers see published content only; authorised editors manage drafts.
+create table if not exists public.website_cms_drafts (
+  id text primary key check (id = 'main'),
+  content jsonb not null default '[]'::jsonb,
+  updated_by uuid references auth.users(id),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.website_cms_public (
+  id text primary key check (id = 'main'),
+  content jsonb not null default '[]'::jsonb,
+  published_by uuid references auth.users(id),
+  published_at timestamptz not null default now()
+);
+create or replace function public.cbs_touch_cms_draft()
+returns trigger language plpgsql set search_path = public
+as $$ begin new.updated_at = now(); return new; end $$;
+drop trigger if exists cbs_cms_draft_updated on public.website_cms_drafts;
+create trigger cbs_cms_draft_updated before update on public.website_cms_drafts
+for each row execute function public.cbs_touch_cms_draft();
+
+alter table public.website_cms_drafts enable row level security;
+alter table public.website_cms_public enable row level security;
+drop policy if exists "website editors manage cms drafts" on public.website_cms_drafts;
+create policy "website editors manage cms drafts" on public.website_cms_drafts for all to authenticated
+using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'))
+with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'));
+drop policy if exists "public read published website cms" on public.website_cms_public;
+create policy "public read published website cms" on public.website_cms_public for select to anon, authenticated using (true);
+drop policy if exists "website editors publish cms" on public.website_cms_public;
+create policy "website editors publish cms" on public.website_cms_public for insert to authenticated
+with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'));
+drop policy if exists "website editors update published cms" on public.website_cms_public;
+create policy "website editors update published cms" on public.website_cms_public for update to authenticated
+using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'))
+with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'));
+grant select on public.website_cms_public to anon, authenticated;
+grant select, insert, update on public.website_cms_drafts to authenticated;
+grant insert, update on public.website_cms_public to authenticated;
