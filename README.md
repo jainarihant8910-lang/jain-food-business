@@ -77,3 +77,11 @@ The backend is **not live yet**: a school-owned Supabase project, Vercel deploym
 - Private in-app notifications for affected teachers and authorised substitution approvers.
 - Notification read/unread handling.
 - API setup and role details are maintained in [BACKEND_SETUP.md](BACKEND_SETUP.md).
+
+
+### Server-backed staff screens
+- Attendance register reads active student records and saves attendance through the authenticated API.
+- Fee management creates fee accounts, records payments, and shows balances and payment history. Payment writes use an account-level database lock.
+- Timetable management creates and edits drafts, publishes with overlap checks, cancels published entries, and deletes drafts only.
+- Teacher Schedule reads the signed-in teacher's published timetable, approved substitute duties and private notifications.
+- Local demo mode remains available when no authenticated backend session exists. It must not be used as an official school record.
