@@ -43,7 +43,7 @@
   async function loadLiveFees(){
     liveFeeBusy=true;liveFeeError="";renderView();
     try{const data=await Promise.all([feeApi("/api/students"),feeApi("/api/fees")]);liveFeeStudents=(data[0].items||[]).filter(s=>s.status==="active");liveAccounts=data[1].items||[];liveFeeReady=true}
-    catch(e){liveFeeError=e.message;liveFeeReady=false}
+    catch(e){liveFeeError=e.message;liveFeeReady=true}
     liveFeeBusy=false;renderView();
   }
   function bindLiveFeeActions(){
