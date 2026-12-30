@@ -69,6 +69,8 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - `GET /api/staff-leave` — protected leave requests; teachers see their own.
 - `POST /api/staff-leave` — submit leave requests and check overlapping requests.
 - `PATCH /api/staff-leave` — approve or reject through authorised leadership roles.
+- `GET /api/notifications` — retrieve notifications for the signed-in staff member.
+- `PATCH /api/notifications` — mark an individual notification as read.
 - `GET /api/students` — protected student list.
 - `POST /api/students` — protected student creation.
 - `PATCH /api/students` — protected student update.
@@ -79,8 +81,8 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - The staff portal has a Supabase sign-in gate and a live backend data workspace.
 - Student, admissions and website CMS database tables and RLS policies are included.
 - Website CMS drafts and published content now use the backend when deployed; local browser storage remains a fallback for the public page.
-- Attendance, fee, timetable, exam marks, staff leave and substitution server APIs and database tables have now been added. The existing attendance, fees and timetable screens still need to be connected to these APIs; do not assume their legacy browser-local buttons write to the backend.
-- The existing exam/result screens, substitution desk, staff leave screen, diary, staff directory and calendar modules still contain browser-local prototype workflows and are not yet connected to these APIs.
+- Attendance, fee, timetable, exam marks, staff leave, substitution and staff notification server APIs and database tables have now been added. Leave decisions and substitution decisions create in-app notifications for affected staff. The existing attendance, fees and timetable screens still need to be connected to these APIs; do not assume their legacy browser-local buttons write to the backend.
+- The existing exam/result screens, substitution desk, staff leave screen, diary, staff directory and calendar modules still contain browser-local prototype workflows and are not yet connected to these APIs. The backend console can inspect server-side leave, substitution and notification records.
 - Application document checkboxes record document readiness only. Actual file uploads and private storage policies are not yet implemented.
 - Attendance, fee and timetable APIs append audit events for key writes. The audit table is not yet immutable against privileged database administrators, and not every legacy workflow is covered.
 - Rate limiting, CAPTCHA, email/SMS delivery, automated backups, monitoring and formal security testing are still required before public production use.
