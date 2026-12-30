@@ -49,3 +49,4 @@ Before production use, the school must authorise the project and provide an appr
 
 - Academic sessions and student promotion: session register, date ranges, active-session selection, class strength, bulk student promotion/retention/transfer decisions, student profile update integration and CSV promotion history (browser-only demo).
 - Certificate and document desk: student-linked bonafide, character, transfer, school-leaving and study certificate records; configurable print headings/footers/signatory labels; generated document numbers, preview/print, void register and CSV export (browser-only demo; not official issuance).
+- Annual school report builder: selectable reporting period, student strength by class, attendance rate from marked records, published examination summaries, fee collections and current outstanding balance, staff/leave, diary and published event counts, print view and CSV export (browser-only demonstration; uses available local records).
