@@ -63,6 +63,12 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - `GET /api/exams` — protected exam marks list.
 - `POST /api/exams` — create teacher-entered marks, restricted by class/subject assignment.
 - `PATCH /api/exams` — submit, approve and publish marks with role and transition checks.
+- `GET /api/substitutions` — protected substitution records; teachers see only duties involving their account.
+- `POST /api/substitutions` — create a pending substitution after checking published timetable, teacher commitments, class conflicts and approved leave.
+- `PATCH /api/substitutions` — approve, reject or cancel; approval requires Vice Principal, Timetable Admin 1 or Super Admin.
+- `GET /api/staff-leave` — protected leave requests; teachers see their own.
+- `POST /api/staff-leave` — submit leave requests and check overlapping requests.
+- `PATCH /api/staff-leave` — approve or reject through authorised leadership roles.
 - `GET /api/students` — protected student list.
 - `POST /api/students` — protected student creation.
 - `PATCH /api/students` — protected student update.
@@ -73,8 +79,8 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - The staff portal has a Supabase sign-in gate and a live backend data workspace.
 - Student, admissions and website CMS database tables and RLS policies are included.
 - Website CMS drafts and published content now use the backend when deployed; local browser storage remains a fallback for the public page.
-- Attendance, fee, timetable and exam marks server APIs and database tables have now been added. The existing attendance, fees and timetable screens still need to be connected to these APIs; do not assume their legacy browser-local buttons write to the backend.
-- The existing exam/result screens, substitutions, diary, staff and calendar modules still contain browser-local prototype workflows and are not yet connected to these APIs.
+- Attendance, fee, timetable, exam marks, staff leave and substitution server APIs and database tables have now been added. The existing attendance, fees and timetable screens still need to be connected to these APIs; do not assume their legacy browser-local buttons write to the backend.
+- The existing exam/result screens, substitution desk, staff leave screen, diary, staff directory and calendar modules still contain browser-local prototype workflows and are not yet connected to these APIs.
 - Application document checkboxes record document readiness only. Actual file uploads and private storage policies are not yet implemented.
 - Attendance, fee and timetable APIs append audit events for key writes. The audit table is not yet immutable against privileged database administrators, and not every legacy workflow is covered.
 - Rate limiting, CAPTCHA, email/SMS delivery, automated backups, monitoring and formal security testing are still required before public production use.
