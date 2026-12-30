@@ -113,3 +113,12 @@ This repository does not contain a live database credential and cannot activate 
 ### Teacher class and subject assignments
 
 Apply `supabase/teacher-assignments.sql` after the main schema. It grants authorised timetable managers read access to active staff profiles and teacher assignments, while teachers retain access to their own assignment records. `api/teacher-assignments.js` provides authenticated assignment listing, creation and deactivation. Teacher Auth accounts must be provisioned by the school first; this API does not create login accounts.
+
+
+### Latest frontend integrations
+
+- **Examinations:** the authenticated Exams & Results screen reads marks and active students from the APIs, saves marks as server drafts, and uses server-validated draft/submitted/approved/published transitions. Published records can be printed in grouped student result-card format. Approval is restricted to Principal, Vice Principal and Super Admin.
+- **Teacher assignments:** authorised timetable managers can list active teacher accounts, create class/subject assignments and deactivate assignments. The school must first create teacher Auth accounts and apply `supabase/teacher-assignments.sql`.
+- **Student register:** authenticated staff now read the server student register. Authorised office/leadership roles can add and edit student identity and guardian fields. Document file uploads and complete student-file management remain outstanding.
+
+These integrations have passed JavaScript syntax checks only. They have not been verified against a configured live Supabase project or real school accounts.
