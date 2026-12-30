@@ -75,6 +75,9 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - `GET /api/diary` — retrieve diary and homework entries, with teacher access restricted to their own entries.
 - `POST /api/diary` — create a lesson-topic/homework draft for an assigned class.
 - `PATCH /api/diary` — publish or return a draft to draft status; publication is restricted to Principal, Vice Principal and Super Admin.
+- `GET /api/calendar` — retrieve school calendar events and filter by date range or status.
+- `POST /api/calendar` — create a school event draft.
+- `PATCH /api/calendar` — publish a draft event; publication is restricted to Principal, Vice Principal and Super Admin.
 - `GET /api/students` — protected student list.
 - `POST /api/students` — protected student creation.
 - `PATCH /api/students` — protected student update.
@@ -91,6 +94,7 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - **Teacher Schedule screen:** displays the signed-in teacher's published periods, approved substitute duties and private notifications. It does not permit switching to another teacher identity.
 - Staff leave, substitution and notifications have backend APIs and database tables. Their legacy management screens are not yet migrated to live server workflows.
 - Digital school diary has a backend API and a separate SQL migration (`supabase/diary-calendar.sql`). Teachers can create drafts only for assigned classes; Principal, Vice Principal and Super Admin can publish. The existing diary screen is not yet connected to this API.
+- School calendar has a backend API and separate migration (`supabase/school-calendar.sql`) for event drafts and publication. The existing calendar screen is not yet connected to this API.
 - Examination marks have backend APIs and database tables, but the legacy exam entry, review and result-processing screens are not yet connected to them.
 - Student management still has local prototype workflows alongside the protected student API. Not every legacy student edit or promotion action is server-backed.
 - Application document checkboxes record document readiness only. Actual secure file uploads and private storage policies are not implemented.
