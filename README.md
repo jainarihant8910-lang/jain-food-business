@@ -19,7 +19,7 @@ This repository has been repurposed for CBS Public School, Dayalbagh, Agra. The 
 - Printable demo result cards using published marks, plus printable student register
 - Examination workflow with marks draft, teacher submission, examination approval, publication and bulk report-card printing (simulated in browser)
 - Teacher-to-class/subject/exam assignment register, assignment-matched marks entry and correction-request tracking (simulated in browser)
-- Class-wise daily attendance register with date selection, Present/Absent/Late/Excused/Unmarked statuses, mark-all-present, saved history, print and CSV export (browser-only)
+- Class-wise daily attendance register with date selection, Present/Absent/Late/Excused/Unmarked statuses, mark-all-present, saved history, print and CSV export (browser-only; attendance roster reads the demo student information profiles)
 - Student and other module demo records
 - Local-browser record add/edit/delete and CSV export for supported modules
 - Timetable preview and substitution approval demonstration
