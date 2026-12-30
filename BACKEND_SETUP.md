@@ -48,6 +48,10 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - `GET /api/enquiries` — protected staff enquiry list.
 - `POST /api/applications` — public admission application submission.
 - `GET /api/applications` — protected staff application list.
+- `GET /api/cms` — public published website content; authenticated editors can also read draft content.
+- `PUT /api/cms` — save a protected website CMS draft.
+- `POST /api/cms` — publish the saved CMS draft.
+- `DELETE /api/cms` — discard the CMS draft.
 - `GET /api/students` — protected student list.
 - `POST /api/students` — protected student creation.
 - `PATCH /api/students` — protected student update.
@@ -56,7 +60,8 @@ The initial API currently permits admissions staff, office, principal, vice prin
 
 - The public admission forms now submit to server API routes instead of saving the submitted details to local browser storage.
 - The staff portal has a Supabase sign-in gate and a live backend data workspace.
-- Student and admission database tables and RLS policies are included.
+- Student, admissions and website CMS database tables and RLS policies are included.
+- Website CMS drafts and published content now use the backend when deployed; local browser storage remains a fallback for the public page.
 - Existing attendance, fees, exams/results, timetable, substitutions, diary, staff, calendar and CMS modules still contain browser-local prototype workflows. They are **not yet migrated** to shared server data.
 - Application document checkboxes record document readiness only. Actual file uploads and private storage policies are not yet implemented.
 - The audit table exists, but a complete immutable audit event pipeline is not yet wired to every write.
