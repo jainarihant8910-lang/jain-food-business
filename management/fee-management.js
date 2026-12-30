@@ -15,7 +15,67 @@
   const fmtDate=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-IN"):"—";
   const accountRows=()=>ledger.map((a,i)=>{const s=findStudent(a.studentId);return {a,i,s}}).sort((x,y)=>x.a.dueDate.localeCompare(y.a.dueDate));
   function tableRows(rows){return rows.length?rows.map(({a,i,s})=>`<tr><td><b>${esc(s?.name||a.studentName||"Unknown student")}</b><small style="display:block">${esc(a.studentId)}</small></td><td>${esc(s?.className||a.className||"—")}</td><td>${esc(a.title)}</td><td>${money(total(a))}</td><td>${money(paid(a))}</td><td><b>${money(due(a))}</b></td><td><span class="pill ${due(a)===0?"":"amber"}">${state(a)}</span></td><td><button class="link-btn" data-fee-pay="${i}">Payment</button> <button class="link-btn" data-fee-receipts="${i}">History</button></td></tr>`).join(""):"<tr><td colspan='8'>No fee accounts created.</td></tr>"}
+
+  let liveAccounts=[],liveFeeStudents=[],liveFeeReady=false,liveFeeBusy=false,liveFeeError="";
+  const feeLive=()=>!!window.CBSAuth?.token;
+  async function feeApi(path,method,body){
+    const r=await fetch(path,{method:method||"GET",headers:{Authorization:"Bearer "+window.CBSAuth.token,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Fee request failed.");return d;
+  }
+  const livePaid=a=>(a.fee_payments||[]).reduce((n,p)=>n+Number(p.amount||0),0);
+  const liveTotal=a=>Math.max(0,Number(a.amount||0)-Number(a.concession||0));
+  const liveDue=a=>Math.max(0,liveTotal(a)-livePaid(a));
+  const liveState=a=>liveDue(a)===0?"Paid":livePaid(a)>0?"Part-paid":"Pending";
+  const liveStudent=id=>liveFeeStudents.find(s=>s.id===id);
+  function liveFeePage(){
+    const totalPaid=liveAccounts.reduce((n,a)=>n+livePaid(a),0),outstanding=liveAccounts.reduce((n,a)=>n+liveDue(a),0),pending=liveAccounts.filter(a=>liveDue(a)>0).length;
+    return (liveFeeError?"<div class='notice' style='color:#963838'>"+esc(liveFeeError)+"</div>":"")+
+      (liveFeeBusy?"<div class='notice'>Loading fee accounts and payment history…</div>":"")+
+      "<div class='stats'>"+stat("FEE ACCOUNTS",liveAccounts.length,"Server fee accounts","₹")+stat("COLLECTED",money(totalPaid),"Recorded payments","✓")+stat("OUTSTANDING",money(outstanding),"Remaining balance","◷")+stat("PENDING ACCOUNTS",pending,"With balance due","!")+"</div>"+
+      "<div class='panel'><div class='panel-head'><div><h2>Create student fee account</h2><p>Create a fee component or installment for an active student.</p></div></div><div class='form-grid'><div class='field'><label>Student</label><select id='feeStudent'>"+liveFeeStudents.map(s=>"<option value='"+esc(s.id)+"'>"+esc(s.full_name)+" · "+esc(s.class_name)+" · "+esc(s.admission_number)+"</option>").join("")+"</select></div><div class='field'><label>Fee title / installment</label><input id='feeTitle' value='Tuition fee installment'></div><div class='field'><label>Fee amount (₹)</label><input id='feeAmount' type='number' min='0.01' step='0.01' value='10000'></div><div class='field'><label>Concession (₹)</label><input id='feeConcession' type='number' min='0' step='0.01' value='0'></div><div class='field'><label>Due date</label><input id='feeDueDate' type='date' value='"+todayDate()+"'></div></div><button class='primary' id='feeCreate' style='margin-top:12px' "+(!liveFeeStudents.length?"disabled":"")+">Create fee account</button><div class='notice' style='margin-top:12px'>Payments are stored as separate records. Do not enter real financial information until the school has approved and tested its deployment.</div></div>"+
+      "<div class='panel' style='margin-top:16px'><div class='panel-head'><div><h2>Fee account register</h2><p>Server-backed balances and payment history.</p></div></div><div class='toolbar'><input class='search' id='feeSearch' placeholder='Search student, admission ID or fee…'><select id='feeFilter'><option value='All'>All statuses</option><option>Pending</option><option>Part-paid</option><option>Paid</option></select><button class='secondary' id='feeExport'>Export CSV</button></div><div class='table-wrap'><table><thead><tr><th>Student</th><th>Class</th><th>Fee</th><th>Net payable</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id='feeRows'>"+liveFeeRows(liveAccounts)+"</tbody></table></div></div>";
+  }
+  function todayDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function liveFeeRows(rows){
+    if(!rows.length)return "<tr><td colspan='8'>No fee accounts found.</td></tr>";
+    return rows.map(a=>{const s=liveStudent(a.student_id);return "<tr><td><b>"+esc(s?.full_name||"Unknown student")+"</b><small style='display:block'>"+esc(s?.admission_number||a.student_id)+"</small></td><td>"+esc(s?.class_name||"—")+"</td><td>"+esc(a.title)+"</td><td>"+money(liveTotal(a))+"</td><td>"+money(livePaid(a))+"</td><td><b>"+money(liveDue(a))+"</b></td><td><span class='pill "+(liveDue(a)===0?"":"amber")+"'>"+liveState(a)+"</span></td><td><button class='link-btn' data-live-fee-pay='"+esc(a.id)+"' "+(liveDue(a)===0?"disabled":"")+">Payment</button> <button class='link-btn' data-live-fee-history='"+esc(a.id)+"'>History</button></td></tr>"}).join("");
+  }
+  async function loadLiveFees(){
+    liveFeeBusy=true;liveFeeError="";renderView();
+    try{const data=await Promise.all([feeApi("/api/students"),feeApi("/api/fees")]);liveFeeStudents=(data[0].items||[]).filter(s=>s.status==="active");liveAccounts=data[1].items||[];liveFeeReady=true}
+    catch(e){liveFeeError=e.message;liveFeeReady=false}
+    liveFeeBusy=false;renderView();
+  }
+  function bindLiveFeeActions(){
+    document.querySelectorAll("[data-live-fee-pay]").forEach(b=>b.onclick=()=>livePaymentModal(b.dataset.liveFeePay));
+    document.querySelectorAll("[data-live-fee-history]").forEach(b=>b.onclick=()=>liveHistoryModal(b.dataset.liveFeeHistory));
+  }
+  function livePaymentModal(id){
+    const a=liveAccounts.find(x=>x.id===id);if(!a)return;const s=liveStudent(a.student_id);
+    document.body.insertAdjacentHTML("beforeend","<div class='modal-backdrop' id='feeModal'><div class='modal'><div class='modal-head'><h2>Record payment</h2><button class='close' id='feeClose'>✕</button></div><p><b>"+esc(s?.full_name||"Student")+"</b> · "+esc(a.title)+"</p><div class='notice'>Net payable: "+money(liveTotal(a))+" · Paid: "+money(livePaid(a))+" · Balance: "+money(liveDue(a))+"</div><form id='feePaymentForm'><div class='form-grid'><div class='field'><label>Payment amount (₹)</label><input name='amount' type='number' min='0.01' max='"+liveDue(a)+"' step='0.01' required></div><div class='field'><label>Payment method</label><select name='method'><option>Cash</option><option>Bank transfer</option><option>UPI</option><option>Cheque</option><option>Other</option></select></div><div class='field full'><label>Reference / receipt note</label><input name='reference' maxlength='80'></div></div><div class='modal-actions'><button type='button' class='secondary' id='feeCancel'>Cancel</button><button class='primary'>Save payment</button></div></form></div></div>");
+    const close=()=>document.getElementById("feeModal")?.remove();document.getElementById("feeClose").onclick=document.getElementById("feeCancel").onclick=close;
+    document.getElementById("feePaymentForm").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),amount=Number(d.amount);if(!Number.isFinite(amount)||amount<=0||amount>liveDue(a)){toast("Payment cannot exceed the outstanding balance.");return}const button=e.target.querySelector("button.primary");button.disabled=true;button.textContent="Saving…";try{await feeApi("/api/fees","PATCH",{account_id:a.id,amount,method:d.method,reference:d.reference});close();await loadLiveFees();toast("Payment recorded in the school database.")}catch(err){toast(err.message);button.disabled=false;button.textContent="Save payment"}};
+  }
+  function liveHistoryModal(id){
+    const a=liveAccounts.find(x=>x.id===id);if(!a)return;const s=liveStudent(a.student_id),payments=a.fee_payments||[];
+    document.body.insertAdjacentHTML("beforeend","<div class='modal-backdrop' id='feeModal'><div class='modal'><div class='modal-head'><h2>Payment history</h2><button class='close' id='feeClose'>✕</button></div><p><b>"+esc(s?.full_name||"Student")+"</b> · "+esc(a.title)+"</p><p>Net payable: "+money(liveTotal(a))+" · Paid: "+money(livePaid(a))+" · Balance: "+money(liveDue(a))+"</p><div class='table-wrap'><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody>"+(payments.map(p=>"<tr><td>"+esc((p.paid_at||"").slice(0,10))+"</td><td>"+money(p.amount)+"</td><td>"+esc(p.method)+"</td><td>"+esc(p.reference||"—")+"</td></tr>").join("")||"<tr><td colspan='4'>No payments recorded.</td></tr>")+"</tbody></table></div><div class='modal-actions'><button class='secondary' id='feeCancel'>Close</button></div></div></div>");
+    const close=()=>document.getElementById("feeModal")?.remove();document.getElementById("feeClose").onclick=document.getElementById("feeCancel").onclick=close;
+  }
+  function bindLiveFees(){
+    document.getElementById("feeCreate")?.addEventListener("click",async()=>{
+      const d={student_id:document.getElementById("feeStudent")?.value,title:document.getElementById("feeTitle")?.value.trim(),amount:Number(document.getElementById("feeAmount")?.value),concession:Number(document.getElementById("feeConcession")?.value||0),due_date:document.getElementById("feeDueDate")?.value};
+      if(!d.student_id||!d.title||!Number.isFinite(d.amount)||d.amount<=0||!Number.isFinite(d.concession)||d.concession<0||d.concession>d.amount||!d.due_date){toast("Check student, title, amount, concession and due date.");return}
+      const b=document.getElementById("feeCreate");b.disabled=true;b.textContent="Saving…";try{await feeApi("/api/fees","POST",d);await loadLiveFees();toast("Fee account created in the school database.")}catch(e){toast(e.message);b.disabled=false;b.textContent="Create fee account"}
+    });
+    const refresh=()=>{const q=(document.getElementById("feeSearch")?.value||"").toLowerCase(),filter=document.getElementById("feeFilter")?.value||"All";const rows=liveAccounts.filter(a=>{const s=liveStudent(a.student_id);return (!q||[s?.full_name,s?.admission_number,s?.class_name,a.title].join(" ").toLowerCase().includes(q))&&(filter==="All"||liveState(a)===filter)});document.getElementById("feeRows").innerHTML=liveFeeRows(rows);bindLiveFeeActions()};
+    document.getElementById("feeSearch")?.addEventListener("input",refresh);document.getElementById("feeFilter")?.addEventListener("change",refresh);
+    document.getElementById("feeExport")?.addEventListener("click",()=>{const cols=["student","admission_number","class","fee","amount","concession","paid","balance","status"];const rows=liveAccounts.map(a=>{const s=liveStudent(a.student_id);return [s?.full_name,s?.admission_number,s?.class_name,a.title,a.amount,a.concession,livePaid(a),liveDue(a),liveState(a)]});const csv=[cols.join(","),...rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","))].join("\n");const el=document.createElement("a");el.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));el.download="cbs-fee-register.csv";el.click();URL.revokeObjectURL(el.href)});
+    bindLiveFeeActions();
+    if(!liveFeeReady&&!liveFeeBusy)loadLiveFees();
+  }
+
   function feePage(){
+    if(feeLive())return liveFeePage();
     const totalDue=ledger.reduce((s,a)=>s+due(a),0),totalPaid=ledger.reduce((s,a)=>s+paid(a),0),pending=ledger.filter(a=>due(a)>0).length;
     const classes=[...new Set(students().map(s=>s.className).filter(Boolean))].sort();
     return `<div class="stats">${stat("FEE ACCOUNTS",ledger.length,"Student fee plans","₹")}${stat("COLLECTED",money(totalPaid),"Recorded payments","✓")}${stat("OUTSTANDING",money(totalDue),"Remaining balance","◷")}${stat("PENDING ACCOUNTS",pending,"With balance due","!")}</div>
@@ -46,6 +106,7 @@
   }
   const prevPage=cbsModulePage;cbsModulePage=function(n){return n==="Fees & Accounts"?feePage():prevPage(n)};
   const prevBind=cbsBind;cbsBind=function(){prevBind();if(current!=="Fees & Accounts")return;
+    if(feeLive()){bindLiveFees();return;}
     $("feeCreate")?.addEventListener("click",()=>{const id=$("feeStudent").value,s=findStudent(id),amount=Number($("feeAmount").value),concession=Number($("feeConcession").value),title=$("feeTitle").value.trim(),dueDate=$("feeDueDate").value;if(!s||!title||!Number.isFinite(amount)||amount<=0||!Number.isFinite(concession)||concession<0||concession>amount||!dueDate){toast("Check student, fee title, amount, concession and due date.");return}ledger.unshift({studentId:id,studentName:s.name,className:s.className,title,amount,concession,dueDate,session:$("feeSession").value.trim(),payments:[]});persist();renderView();toast("Fee account created in this browser.")});
     $("feeStructureAdd")?.addEventListener("click",()=>{const className=$("feeStructureClass").value,title=$("feeStructureTitle").value.trim(),amount=Number($("feeStructureAmount").value);if(!className||!title||!Number.isFinite(amount)||amount<=0){toast("Enter a class, component and valid amount.");return}structures.push({className,title,amount});persist();renderView();toast("Fee template saved.")});
     document.querySelectorAll("[data-fee-structure-del]").forEach(b=>b.onclick=()=>{structures.splice(+b.dataset.feeStructureDel,1);persist();renderView()});
