@@ -12,7 +12,7 @@
  const myClasses=()=>[...new Set(assignments().map(a=>a.className))];
  const mySubjects=()=>[...new Set(assignments().map(a=>a.subject))];
  const myMarks=()=>read("cbs_marks").filter(m=>m.teacher===teacher||assignments().some(a=>a.className===m.className&&a.subject===m.subject&&a.exam===m.exam));
- const myDiary=()=>read("cbs_school_diary_v1).filter(e=>e.teacher===teacher);
+ const myDiary=()=>read("cbs_school_diary_v1").filter(e=>e.teacher===teacher);
  const myAttendance=()=>read("cbs_attendance_records").filter(r=>myClasses().includes(r.className));
  const escDate=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-IN"):"—";
  const teachers=()=>[...new Set([...read("cbs_exam_assignments").map(a=>a.teacher),"Demo Teacher A","Demo Teacher B","Demo Teacher C"])].filter(Boolean);
