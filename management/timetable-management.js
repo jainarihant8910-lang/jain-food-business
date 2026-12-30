@@ -27,7 +27,7 @@ function liveTtPage(){
 async function loadLiveTt(){
  liveTtBusy=true;liveTtError="";renderView();
  try{const d=await ttApi("/api/timetable");liveTimetable=d.items||[];liveTtLoaded=true}
- catch(e){liveTtError=e.message;liveTtLoaded=false}
+ catch(e){liveTtError=e.message;liveTtLoaded=true}
  liveTtBusy=false;renderView();
 }
 function bindLiveTt(){
