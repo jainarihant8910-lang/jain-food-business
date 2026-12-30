@@ -326,7 +326,7 @@ with check(staff_user_id=auth.uid() or public.cbs_staff_role() in ('super_admin'
 drop policy if exists "leaders review leave" on public.staff_leave_requests;
 create policy "leaders review leave" on public.staff_leave_requests for update to authenticated
 using(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','office'))
-with check(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','office'));
+with check(public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2','office'));
 grant select,insert,update on public.staff_leave_requests to authenticated;
 
 -- Approved substitutions are separate from the regular master timetable.
