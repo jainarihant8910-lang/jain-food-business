@@ -23,6 +23,7 @@ This repository has been repurposed for CBS Public School, Dayalbagh, Agra. The 
 - Fee ledger with student-linked accounts, class fee structure templates, concessions, partial/full payment recording, balance calculation, payment history, printable demo receipts and CSV reports (browser-only)
 - Digital school diary and homework: date/class/subject/teacher, lesson topics, chapter/unit, homework and due dates, syllabus coverage, draft/publish states, editing, filtering and CSV export (browser-only)
 - Academic syllabus planner: class/subject-wise units, teacher, planned start and target dates, status tracking, completion percentage, search/filter and CSV export (browser-only)
+- Staff management: employee directory, employee IDs, designations, departments, contact and assignment fields, active/inactive status, leave requests, overlap checks, pending approval, approve/reject actions, indicative leave balance and CSV exports (browser-only)
 - Student and other module demo records
 - Local-browser record add/edit/delete and CSV export for supported modules
 - Timetable preview and substitution approval demonstration
