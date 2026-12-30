@@ -22,7 +22,7 @@ module.exports=async function handler(req,res){
     if(!assigned.length)return send(res,403,{error:"You are not assigned to this class and subject."});
    }
    const row={exam_name:d.exam_name.trim(),student_id:d.student_id,class_name:d.class_name.trim(),subject:d.subject.trim(),marks,max_marks:max,status:"draft",entered_by:auth.user.id};
-   const saved=await sb("/rest/v1/exam_marks?on_conflict=exam_name,student_id,subject&select=id,exam_name,student_id,class_name,subject,marks,max_marks,status",{method:"POST",token:auth.token,body:row,headers:{Prefer:"resolution=merge-duplicates,return=representation"}});
+   const saved=await sb("/rest/v1/exam_marks?select=id,exam_name,student_id,class_name,subject,marks,max_marks,status",{method:"POST",token:auth.token,body:row,headers:{Prefer:"return=representation"}});
    return send(res,200,{item:saved[0]});
   }
   if(req.method==="PATCH"){
