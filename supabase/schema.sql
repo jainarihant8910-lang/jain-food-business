@@ -261,3 +261,42 @@ create policy "timetable approvers update entries" on public.timetable_entries f
 using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'))
 with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2'));
 grant select, insert, update on public.timetable_entries to authenticated;
+
+
+-- Examination marks with a controlled draft -> submitted -> approved -> published workflow.
+create table if not exists public.exam_marks (
+  id uuid primary key default gen_random_uuid(),
+  exam_name text not null,
+  student_id uuid not null references public.students(id),
+  class_name text not null,
+  subject text not null,
+  marks numeric(7,2) not null check (marks>=0),
+  max_marks numeric(7,2) not null check (max_marks>0 and marks<=max_marks),
+  status text not null default 'draft' check (status in ('draft','submitted','approved','published')),
+  entered_by uuid not null references auth.users(id),
+  reviewed_by uuid references auth.users(id),
+  updated_at timestamptz not null default now(),
+  unique(exam_name,student_id,subject)
+);
+create index if not exists exam_marks_class_exam_idx on public.exam_marks(class_name,exam_name);
+create index if not exists exam_marks_student_idx on public.exam_marks(student_id);
+alter table public.exam_marks enable row level security;
+drop policy if exists "staff read permitted exam marks" on public.exam_marks;
+create policy "staff read permitted exam marks" on public.exam_marks for select to authenticated
+using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office') or (public.cbs_staff_role()='teacher' and entered_by=auth.uid()));
+drop policy if exists "teachers insert assigned exam marks" on public.exam_marks;
+create policy "teachers insert assigned exam marks" on public.exam_marks for insert to authenticated
+with check (
+  (public.cbs_staff_role() in ('super_admin','principal','vice_principal') or
+   (public.cbs_staff_role()='teacher' and entered_by=auth.uid() and exists(
+    select 1 from public.teacher_class_assignments a
+    where a.teacher_user_id=auth.uid() and a.class_name=exam_marks.class_name
+      and a.subject=exam_marks.subject and a.active=true
+   )))
+);
+drop policy if exists "teachers submit own marks approvers review" on public.exam_marks;
+create policy "teachers submit own marks approvers review" on public.exam_marks for update to authenticated
+using (public.cbs_staff_role() in ('super_admin','principal','vice_principal') or (public.cbs_staff_role()='teacher' and entered_by=auth.uid()))
+with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal') or (public.cbs_staff_role()='teacher' and entered_by=auth.uid() and status in ('draft','submitted')));
+grant select, insert on public.exam_marks to authenticated;
+grant update(status,reviewed_by,updated_at) on public.exam_marks to authenticated;
