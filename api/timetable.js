@@ -27,7 +27,11 @@ module.exports=async function handler(req,res){
    if(!existing.length)return send(res,404,{error:"Timetable entry not found."});
    const old=existing[0],patch={};
    if(d.status!==undefined&&!["draft","published","cancelled"].includes(d.status))return send(res,400,{error:"Invalid timetable status."});
+   if(d.status==="draft"&&old.status!=="draft")return send(res,409,{error:"A published or cancelled timetable entry cannot be reverted to draft."});
+   if(d.status==="published"&&old.status!=="draft")return send(res,409,{error:"Only draft timetable entries can be published."});
    if(d.status==="published"&&!["super_admin","principal","vice_principal","timetable_admin_1"].includes(auth.profile.role))return send(res,403,{error:"Only authorised timetable approvers can publish."});
+   if(d.status==="cancelled"&&old.status!=="published")return send(res,409,{error:"Only published timetable entries can be cancelled."});
+   if(d.status==="cancelled"&&!["super_admin","principal","vice_principal","timetable_admin_1"].includes(auth.profile.role))return send(res,403,{error:"Only authorised timetable approvers can cancel published entries."});
    const keys={day:15,class_name:30,subject:80,teacher_name:120,room:40};
    for(const [key,max] of Object.entries(keys))if(d[key]!==undefined){if(key!=="room"&&!validText(d[key],max))return send(res,400,{error:"Invalid "+key+" value."});patch[key]=typeof d[key]==="string"?d[key].trim().slice(0,max):d[key]}
    if(d.period!==undefined){if(!Number.isInteger(Number(d.period))||Number(d.period)<1||Number(d.period)>16)return send(res,400,{error:"Period must be a whole number from 1 to 16."});patch.period=Number(d.period)}
