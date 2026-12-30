@@ -24,6 +24,12 @@ module.exports = async function handler(req, res) {
       const rows = await sb("/rest/v1/website_cms_drafts?on_conflict=id&select=id,updated_at", { method: "POST", token: auth.token, body: { id: "main", content, updated_by: auth.user.id }, headers: { Prefer: "resolution=merge-duplicates,return=representation" } });
       return send(res, 200, { ok: true, updatedAt: rows[0]?.updated_at || null });
     }
+    if (req.method === "DELETE") {
+      const auth = await staff(req, EDITORS);
+      if (auth.error) return send(res, auth.error.status, { error: auth.error.message });
+      await sb("/rest/v1/website_cms_drafts?id=eq.main", { method: "DELETE", token: auth.token });
+      return send(res, 200, { ok: true });
+    }
     if (req.method === "POST") {
       const auth = await staff(req, EDITORS);
       if (auth.error) return send(res, auth.error.status, { error: auth.error.message });
