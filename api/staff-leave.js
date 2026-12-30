@@ -32,6 +32,7 @@ module.exports=async function handler(req,res){
    if(rows[0].status!=="pending"&&!(d.status==="cancelled"&&rows[0].status==="approved"))return send(res,409,{error:"Invalid leave request transition."});
    const saved=await sb("/rest/v1/staff_leave_requests?id=eq."+encodeURIComponent(d.id)+"&select=id,status,reviewed_at",{method:"PATCH",token:auth.token,body:{status:d.status,reviewed_by:auth.user.id,reviewed_at:new Date().toISOString()},headers:{Prefer:"return=representation"}});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"staff_leave."+d.status,entity_type:"staff_leave_request",entity_id:d.id,metadata:{status:d.status}}});
+   await sb("/rest/v1/staff_notifications",{method:"POST",token:auth.token,body:{recipient_user_id:rows[0].staff_user_id,title:"Leave request "+d.status,message:"Your leave request from "+rows[0].date_from+" to "+rows[0].date_to+" is "+d.status+".",category:"leave",entity_type:"staff_leave_request",entity_id:d.id},headers:{Prefer:"return=minimal"}});
    return send(res,200,{item:saved[0]});
   }
   return send(res,405,{error:"Method not allowed."});
