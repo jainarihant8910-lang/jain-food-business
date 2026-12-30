@@ -68,3 +68,12 @@ Before production use, the school must authorise the project and provide an appr
 - Setup instructions: [BACKEND_SETUP.md](BACKEND_SETUP.md).
 
 The backend is **not live yet**: a school-owned Supabase project, Vercel deployment and environment variables must be configured. Most existing school management modules remain browser-local prototypes and are being migrated in phases. Do not enter real school data until school authorisation and security review.
+
+
+### Additional backend workflows
+- Staff leave requests with date-overlap checks and leadership decisions.
+- Substitution assignments with teacher/class conflict checks and approved-leave checks.
+- Role-controlled substitution approval and cancellation.
+- Private in-app notifications for affected teachers and authorised substitution approvers.
+- Notification read/unread handling.
+- API setup and role details are maintained in [BACKEND_SETUP.md](BACKEND_SETUP.md).
