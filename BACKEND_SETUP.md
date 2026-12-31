@@ -11,12 +11,10 @@
 ## Setup required before the backend can run
 
 1. A school-authorised adult/administrator should create a Supabase project owned by CBS Public School.
-2. Open the Supabase SQL Editor and run `supabase/schema.sql`.
-3. Also run `supabase/timetable-versions.sql` after the main schema to enable persistent timetable snapshots and rollback.
-4. Run `supabase/staff-directory.sql` to enable authorised staff directory access.
-4. In Supabase project settings, copy the project URL and the **publishable/anon public key**.
-5. Connect this GitHub repository to a Vercel project. Use the repository root as the project root.
-6. In Vercel Project Settings → Environment Variables, add:
+2. For a **fresh project**, open the Supabase SQL Editor and run `supabase/complete_setup.sql` once. It bundles the schema and supporting migrations in the required order. Do not rerun the bundle over an existing live database; use the individual migration files only for a planned upgrade.
+3. In Supabase project settings, copy the project URL and the **publishable/anon public key**.
+4. Connect this GitHub repository to a Vercel project. Use the repository root as the project root.
+5. In Vercel Project Settings → Environment Variables, add:
    - `SUPABASE_URL` = the Supabase project URL
    - `SUPABASE_ANON_KEY` = the Supabase publishable/anon key
 7. Redeploy the Vercel project after adding the variables.
