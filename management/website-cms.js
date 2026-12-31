@@ -14,7 +14,7 @@
  extraPages.forEach((page,index)=>base.push({id:"page-"+page,page,name:page.replace(/-/g," ")+" page hero",visible:true,order:base.length+index,eyebrow:"",title:"",body:"",button:"",buttonUrl:"",background:"",align:"",padding:null,width:null,imageUrl:""}));
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
- const safeUrl=v=>{v=String(v||"").trim();return /^(https?:\/\/|#[a-zA-Z0-9_-]+|\/)/.test(v)?v:""};
+ const safeUrl=v=>{v=String(v||"").trim();return /^(https?:\/\/|#[a-zA-Z0-9_-]+|\/(?!\/))/.test(v)?v:""};
  const get=()=>{const x=read(DKEY)||read(PKEY);if(!Array.isArray(x))return base.map(o=>({...o}));const by=new Map(x.map(o=>[o.id,o]));return base.map(o=>({...o,...(by.get(o.id)||{})})).concat(x.filter(o=>!base.some(b=>b.id===o.id)))};
  const sorted=()=>get().sort((a,b)=>Number(a.order)-Number(b.order));
  let selected="home",undo=[],redo=[],remoteLoaded=false;
