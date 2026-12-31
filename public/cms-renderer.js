@@ -10,7 +10,7 @@
   };
   const safeUrl=value=>{
     const v=String(value||"").trim();
-    if(/^https:\/\//i.test(v)||/^\/(?!\/)/.test(v))return v;
+    if(/^https:\/\//i.test(v)||/^\/(?!\/)/.test(v)||/^#[a-zA-Z0-9_-]+$/.test(v))return v;
     return "";
   };
   const pageSlug=location.pathname.replace(/\/$/,"").split("/").pop().replace(/\.html$/,"");
