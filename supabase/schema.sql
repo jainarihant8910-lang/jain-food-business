@@ -72,9 +72,16 @@ alter table public.students enable row level security;
 alter table public.audit_events enable row level security;
 
 drop policy if exists "staff read own profile" on public.staff_profiles;
-create policy "staff read own profile" on public.staff_profiles for select to authenticated using (user_id = auth.uid());
+drop policy if exists "authorised managers read active staff directory" on public.staff_profiles;
 drop policy if exists "super admin manage staff profiles" on public.staff_profiles;
-create policy "super admin manage staff profiles" on public.staff_profiles for all to authenticated using (public.cbs_staff_role() = 'super_admin') with check (public.cbs_staff_role() = 'super_admin');
+drop policy if exists "staff read own profile and managers read directory" on public.staff_profiles;
+create policy "staff read own profile and managers read directory" on public.staff_profiles
+for select to authenticated
+using (user_id = (select auth.uid()) or (select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','timetable_admin_1','timetable_admin_2','office'));
+create policy "super admin update staff profiles" on public.staff_profiles
+for update to authenticated
+using ((select public.cbs_staff_role()) = 'super_admin')
+with check ((select public.cbs_staff_role()) = 'super_admin');
 
 drop policy if exists "public submit enquiry" on public.admission_enquiries;
 create policy "public submit enquiry" on public.admission_enquiries for insert to anon, authenticated with check (status = 'new' and privacy_consent = true);
@@ -91,9 +98,10 @@ drop policy if exists "admissions staff update applications" on public.admission
 create policy "admissions staff update applications" on public.admission_applications for update to authenticated using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office')) with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'));
 
 drop policy if exists "authorised staff read students" on public.students;
-create policy "authorised staff read students" on public.students for select to authenticated using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','teacher','office','admissions'));
+create policy "authorised staff read students" on public.students for select to authenticated using ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','teacher','office','admissions'));
 drop policy if exists "office staff manage students" on public.students;
-create policy "office staff manage students" on public.students for all to authenticated using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office')) with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office'));
+create policy "office staff insert students" on public.students for insert to authenticated with check ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','office'));
+create policy "office staff update students" on public.students for update to authenticated using ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','office')) with check ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','office'));
 
 drop policy if exists "authorised staff read audit" on public.audit_events;
 create policy "authorised staff read audit" on public.audit_events for select to authenticated using (public.cbs_staff_role() in ('super_admin','principal','vice_principal'));
@@ -178,18 +186,22 @@ alter table public.teacher_class_assignments enable row level security;
 alter table public.attendance_entries enable row level security;
 drop policy if exists "authorised staff read teacher assignments" on public.teacher_class_assignments;
 create policy "authorised staff read teacher assignments" on public.teacher_class_assignments for select to authenticated
-using (teacher_user_id=auth.uid() or public.cbs_staff_role() in ('super_admin','principal','vice_principal','office','timetable_admin_1'));
+using (teacher_user_id=(select auth.uid()) or (select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','office','timetable_admin_1'));
 drop policy if exists "admins manage teacher assignments" on public.teacher_class_assignments;
-create policy "admins manage teacher assignments" on public.teacher_class_assignments for all to authenticated
-using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1'))
-with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','timetable_admin_1'));
+create policy "admins create teacher assignments" on public.teacher_class_assignments for insert to authenticated
+with check ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','timetable_admin_1'));
+create policy "admins update teacher assignments" on public.teacher_class_assignments for update to authenticated
+using ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','timetable_admin_1'))
+with check ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','timetable_admin_1'));
 drop policy if exists "staff read authorised attendance" on public.attendance_entries;
 create policy "staff read authorised attendance" on public.attendance_entries for select to authenticated
-using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=auth.uid() and a.class_name=attendance_entries.class_name and a.active=true));
+using ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=(select auth.uid()) and a.class_name=attendance_entries.class_name and a.active=true));
 drop policy if exists "staff mark authorised attendance" on public.attendance_entries;
-create policy "staff mark authorised attendance" on public.attendance_entries for all to authenticated
-using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=auth.uid() and a.class_name=attendance_entries.class_name and a.active=true))
-with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=auth.uid() and a.class_name=attendance_entries.class_name and a.active=true));
+create policy "staff insert authorised attendance" on public.attendance_entries for insert to authenticated
+with check ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=(select auth.uid()) and a.class_name=attendance_entries.class_name and a.active=true));
+create policy "staff update authorised attendance" on public.attendance_entries for update to authenticated
+using ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=(select auth.uid()) and a.class_name=attendance_entries.class_name and a.active=true))
+with check ((select public.cbs_staff_role()) in ('super_admin','principal','vice_principal','office') or exists(select 1 from public.teacher_class_assignments a where a.teacher_user_id=(select auth.uid()) and a.class_name=attendance_entries.class_name and a.active=true));
 grant select on public.teacher_class_assignments to authenticated;
 grant select, insert, update on public.attendance_entries to authenticated;
 
