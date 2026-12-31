@@ -105,6 +105,13 @@ The initial API currently permits admissions staff, office, principal, vice prin
 - Audit events are appended for key backend writes. The audit table is not immutable against privileged database administrators, and not every workflow is covered.
 - Rate limiting, CAPTCHA, email/SMS delivery, automated backups, monitoring and formal security testing are still required before public production use.
 
+## CMS publishing and database approval controls
+
+- The staff Website Editor can target the homepage and each dedicated school page, edit page-hero text, links, images, colour, typography, width, alignment and spacing, and add/reorder/hide custom content sections. The public pages load only published CMS content; staff drafts remain private behind staff authentication.
+- The editor's custom content sections are appended within the selected page. Existing page-specific modules such as forms, tables and gallery item collections are not yet all represented as drag-and-drop CMS components.
+- For an existing database that has already run the earlier migrations, apply `supabase/security-hardening.sql` as a separate migration. It restricts leave decisions to Principal, Vice Principal and Super Admin, and substitution approvals to Vice Principal, Timetable Admin 1 and Super Admin, with database triggers preventing direct REST updates from bypassing those transitions.
+- For a fresh database, `supabase/complete_setup.sql` includes the security-hardening migration at the end.
+
 ## Security and school-data warning
 
 Do not enter real student, parent, staff, marks, fee or medical information until CBS has formally authorised the system, a school-controlled Supabase/Vercel account is configured, access rules are reviewed, backups are enabled and the deployment has been tested. Use dummy records during development.
