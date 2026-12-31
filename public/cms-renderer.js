@@ -2,9 +2,13 @@
 (function(){
   const targets={
     home:{root:".hero",eyebrow:".eyebrow-line",title:".hero-content h1",body:".hero-copy",button:".hero-actions .button"},
+    ticker:{root:".ticker",eyebrow:null,title:null,body:null,button:null},
     about:{root:".intro",eyebrow:".intro-copy .eyebrow",title:".intro-copy h2",body:".intro-lead",button:".intro-foot a"},
+    manifesto:{root:".manifesto",eyebrow:".manifesto-copy .eyebrow",title:".manifesto-copy h2",body:".manifesto-copy>p:not(.eyebrow)",button:".manifesto-copy>.button"},
     academics:{root:".pillars",eyebrow:".section-heading .eyebrow",title:".section-heading h2",body:".section-heading>p",button:null},
+    campus:{root:".campus",eyebrow:".campus-content .eyebrow",title:".campus-content h2",body:".campus-content>p:not(.eyebrow)",button:null},
     life:{root:".gallery-section",eyebrow:".gallery-top .eyebrow",title:".gallery-top h2",body:".gallery-note",button:".gallery-top a"},
+    leadership:{root:".leadership",eyebrow:".leadership-heading .eyebrow",title:".leadership-heading h2",body:".leadership-heading>p:not(.eyebrow)",button:null},
     notices:{root:".notice-band",eyebrow:".notice-title .eyebrow",title:".notice-title h2",body:".notice-title>p:not(.eyebrow)",button:".notice-title>a"},
     admissions:{root:".admissions",eyebrow:".admission-copy .eyebrow",title:".admission-copy h2",body:".admission-copy>p:not(.eyebrow)",button:".admission-copy>.button"}
   };
