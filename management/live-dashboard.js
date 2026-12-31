@@ -36,6 +36,8 @@
  }
  const oldPage=cbsModulePage;cbsModulePage=function(n){if(n==="Overview"&&window.CBSAuth?.token)return page();return oldPage(n)};
  const oldBind=cbsBind;cbsBind=function(){oldBind();if(current!=="Overview"||!window.CBSAuth?.token)return;
+  const role=window.CBSAuth.profile?.role||"";
+  if(action)action.style.display=["super_admin","principal","vice_principal","office"].includes(role)?"inline-block":"none";
   document.querySelectorAll("[data-live-dash-open]").forEach(b=>b.onclick=()=>go(b.dataset.liveDashOpen));
   document.getElementById("liveDashRefresh")?.addEventListener("click",load);
   if(!loaded)load();
