@@ -21,7 +21,7 @@ const routes = {
 };
 
 module.exports = async function handler(req, res) {
-  const route = String((req.query && req.query.route) || "").replace(/^\\/+|\\/+$/g, "");
+  const route = String((req.query && req.query.route) || "").split("/").filter(Boolean).join("/");
   const target = routes[route];
   if (!target) return res.status(404).json({ error: "API route not found." });
   return target(req, res);
