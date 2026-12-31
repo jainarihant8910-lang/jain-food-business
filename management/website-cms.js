@@ -103,7 +103,7 @@
   const response=await fetch("/api/config",{cache:"no-store"});
   const config=await response.json();
   if(!response.ok||!config.ready||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error("The media storage service is not configured.");
-  const base=config.supabaseUrl.replace(/\\/$/,"");
+  const base=config.supabaseUrl.replace(/\/$/,"");
   const fileName="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+"."+allowed[file.type];
   const uploaded=await fetch(base+"/storage/v1/object/cbs-website-media/"+fileName,{
    method:"POST",
