@@ -80,12 +80,35 @@
     if(item.titleSize){const heading=inner.querySelector("h2");if(heading)heading.style.fontSize=Math.max(20,Math.min(96,Number(item.titleSize)))+"px"}
     section.append(inner);const main=document.querySelector("main");const footer=document.querySelector(".site-footer");if(main)main.insertBefore(section,footer&&footer.parentElement===main?footer:null);
   }
+  function reorderManagedSections(items){
+    const main=document.querySelector("main");
+    if(!main)return;
+    const ordered=(Array.isArray(items)?items:[]).slice().sort((a,b)=>Number(a.order||0)-Number(b.order||0));
+    const nodes=[],seen=new Set();
+    ordered.forEach(item=>{
+      if(!item||item.visible===false||(item.page||"home")!==pageName)return;
+      let node=null;
+      if(item.custom){
+        const id=String(item.id||"").replace(/[^a-zA-Z0-9_-]/g,"");
+        if(id)node=main.querySelector("[data-cbs-custom-id='"+id+"']");
+      }else if(item.id&&item.id.startsWith("page-")){
+        node=main.querySelector(".page-hero");
+      }else if(targets[item.id]){
+        node=main.querySelector(targets[item.id].root);
+      }
+      if(node&&node.parentElement===main&&!seen.has(node)){nodes.push(node);seen.add(node)}
+    });
+    if(!nodes.length)return;
+    const fragment=document.createDocumentFragment();
+    nodes.forEach(node=>fragment.appendChild(node));
+    main.insertBefore(fragment,main.firstChild);
+  }
   async function load(){
     try{
       const response=await fetch("/api/cms",{headers:{Accept:"application/json"},cache:"no-store"});
       if(!response.ok)return;
       const data=await response.json();
-      if(Array.isArray(data.content)){data.content.forEach(apply);data.content.forEach(addCustom)}
+      if(Array.isArray(data.content)){data.content.forEach(apply);data.content.forEach(addCustom);reorderManagedSections(data.content)}
     }catch(error){/* Public site remains available if CMS is temporarily offline. */}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
