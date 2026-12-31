@@ -10,6 +10,7 @@
  {id:"admissions",page:"home",name:"Admissions",visible:true,order:5,eyebrow:"ADMISSIONS",title:"Take the first step towards a bright future.",body:"Share your details with the school office. The admissions team can guide you through the next steps.",button:"Submit enquiry",buttonUrl:"#admissions",background:"#f6f7f6",align:"left",padding:95,width:900,imageUrl:""},
  {id:"apply-online",page:"home",name:"Online application",visible:true,order:6,eyebrow:"ONLINE APPLICATION",title:"Apply for admission",body:"Submit the applicant's details and note which documents are ready for the school office.",button:"Submit demo application",buttonUrl:"/pages/admissions.html",background:"#ffffff",align:"left",padding:80,width:900,imageUrl:""}
  ];
+ {"id":"site-settings","page":"global","name":"Global header, navigation and footer","visible":true,"order":0,"brandName":"CBS Public School","brandLine":"DAYALBAGH · AGRA","tagline":"A school community shaped by curiosity, character and possibility.","phone":"+91 70373 64646","email":"cbspublicschool@yahoo.in","footerLine":"© 2026 CBS Public School. All rights reserved.","navLinks":"[\n  {\n    \"label\": \"Home\",\n    \"href\": \"/index.html\"\n  },\n  {\n    \"label\": \"Our School\",\n    \"href\": \"/pages/about.html\"\n  },\n  {\n    \"label\": \"Academics\",\n    \"href\": \"/pages/academics.html\"\n  },\n  {\n    \"label\": \"Campus & Life\",\n    \"href\": \"/pages/facilities.html\"\n  },\n  {\n    \"label\": \"Gallery\",\n    \"href\": \"/pages/gallery.html\"\n  },\n  {\n    \"label\": \"Notices\",\n    \"href\": \"/pages/notices.html\"\n  },\n  {\n    \"label\": \"Admissions\",\n    \"href\": \"/pages/admissions.html\"\n  },\n  {\n    \"label\": \"Enquiry\",\n    \"href\": \"/pages/enquiry.html\"\n  },\n  {\n    \"label\": \"Contact\",\n    \"href\": \"/pages/contact.html\"\n  },\n  {\n    \"label\": \"Staff portal\",\n    \"href\": \"/management/index.html\",\n    \"cta\": true\n  }\n]"},
  const extraPages=["about","academics","facilities","admissions","contact","activities","awards","staff","messages","extracurricular","digital-activities","disclosure","competition-schedule","gallery","enquiry","notices"];
  extraPages.forEach((page,index)=>base.push({id:"page-"+page,page,name:page.replace(/-/g," ")+" page hero",visible:true,order:base.length+index,eyebrow:"",title:"",body:"",button:"",buttonUrl:"",background:"",align:"",padding:null,width:null,imageUrl:""}));
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -21,9 +22,15 @@
  const snap=()=>JSON.stringify(sorted());
  const remember=()=>{undo.push(snap());if(undo.length>30)undo.shift();redo=[]};
  const num=(v,lo,hi)=>Math.max(lo,Math.min(hi,Number(v)||lo));
- function form(s){return "<div class='form-grid'>"+
+ function form(s){
+  if(s.id==="site-settings")return "<div class='form-grid'>"+
+   field("School name","cmsBrandName",s.brandName)+field("Brand subtitle","cmsBrandLine",s.brandLine)+
+   "<div class='field full'><label>Navigation links (JSON array: label, href, optional cta)</label><textarea id='cmsNavLinks' rows='12'>"+esc(s.navLinks||"[]")+"</textarea></div>"+
+   field("Footer tagline","cmsTagline",s.tagline)+field("Public phone","cmsPhone",s.phone)+field("Public email","cmsEmail",s.email)+field("Footer copyright line","cmsFooterLine",s.footerLine)+
+   "</div>";
+  return "<div class='form-grid'>"+
  field("Section name","cmsName",s.name)+
-  "<div class='field full'><label>Website page</label><select id='cmsPage'>"+["home","about","academics","facilities","admissions","contact","activities","awards","staff","messages","extracurricular","digital-activities","disclosure","competition-schedule","gallery","enquiry","notices"].map(p=>"<option value='"+p+"' "+((s.page||"home")===p?"selected":"")+">"+p.split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ")+"</option>").join("")+"</select></div>"+
+  "<div class='field full'><label>Website page</label><select id='cmsPage'>"+["home","global","about","academics","facilities","admissions","contact","activities","awards","staff","messages","extracurricular","digital-activities","disclosure","competition-schedule","gallery","enquiry","notices"].map(p=>"<option value='"+p+"' "+((s.page||"home")===p?"selected":"")+">"+p.split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ")+"</option>").join("")+"</select></div>"+
   field("Eyebrow / small heading","cmsEyebrow",s.eyebrow)+
  "<div class='field full'><label>Main heading</label><textarea id='cmsTitle' rows='2'>"+esc(s.title)+"</textarea></div>"+
  "<div class='field full'><label>Supporting text</label><textarea id='cmsBody' rows='4'>"+esc(s.body)+"</textarea></div>"+
@@ -51,6 +58,11 @@
  function saveEditor(){
   const list=sorted(),s=list.find(x=>x.id===selected);if(!s)return false;
   remember();
+  if(s.id==="site-settings"){
+   let links;try{links=JSON.parse($("cmsNavLinks").value)}catch(e){toast("Navigation links must be valid JSON.");return false}
+   if(!Array.isArray(links)||links.length>30||links.some(x=>!x||typeof x.label!=="string"||!x.label.trim()||!safeUrl(x.href))){toast("Check each navigation link label and safe destination.");return false}
+   remember();s.brandName=$("cmsBrandName").value.trim().slice(0,100);s.brandLine=$("cmsBrandLine").value.trim().slice(0,100);s.navLinks=JSON.stringify(links);s.tagline=$("cmsTagline").value.trim().slice(0,240);s.phone=$("cmsPhone").value.trim().slice(0,30);s.email=$("cmsEmail").value.trim().slice(0,160);s.footerLine=$("cmsFooterLine").value.trim().slice(0,180);localStorage.setItem(DKEY,JSON.stringify(sorted()));return true;
+  }
   s.name=$("cmsName").value.trim()||s.name;s.page=$("cmsPage").value;s.eyebrow=$("cmsEyebrow").value;s.title=$("cmsTitle").value;s.body=$("cmsBody").value;s.button=$("cmsButton").value;s.buttonUrl=safeUrl($("cmsButtonUrl").value);s.textColor=$("cmsTextColor").value;s.buttonColor=$("cmsButtonColor").value;s.titleSize=num($("cmsTitleSize").value,20,96);s.background=$("cmsBackground").value;s.align=$("cmsAlign").value;s.visible=$("cmsVisible").value==="true";s.padding=num($("cmsPadding").value,0,220);s.width=num($("cmsWidth").value,280,1400);s.imageUrl=safeUrl($("cmsImage").value);
   localStorage.setItem(DKEY,JSON.stringify(list));return true;
  }
