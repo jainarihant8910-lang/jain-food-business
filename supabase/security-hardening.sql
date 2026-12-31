@@ -94,3 +94,14 @@ drop trigger if exists cbs_substitution_transition_guard on public.substitution_
 create trigger cbs_substitution_transition_guard
 before update on public.substitution_assignments
 for each row execute function public.cbs_guard_substitution_transition();
+
+-- Restrict the exposed SECURITY DEFINER helpers.
+-- cbs_staff_role() must remain callable by authenticated staff because RLS
+-- policies use it; it only returns the caller's own active staff role.
+revoke execute on function public.cbs_staff_role() from public, anon;
+grant execute on function public.cbs_staff_role() to authenticated;
+
+-- Fee payment RPC has its own authenticated staff-role check and is used by
+-- the server route with a staff access token. It is not a public RPC.
+revoke execute on function public.cbs_record_fee_payment(uuid,numeric,text,text) from public, anon;
+grant execute on function public.cbs_record_fee_payment(uuid,numeric,text,text) to authenticated;
