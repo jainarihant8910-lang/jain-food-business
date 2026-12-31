@@ -9,6 +9,7 @@ function response() {
     body: null,
     status(code) { this.statusCode = code; return this; },
     setHeader(name, value) { this.headers[name] = value; },
+    json(value) { this.body = value; return this; },
     end(value) { this.body = JSON.parse(value); return this; }
   };
 }
