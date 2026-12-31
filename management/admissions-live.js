@@ -56,8 +56,8 @@
   const csv=[cols.join(","),...records.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="CBS-admissions-register.csv";a.click();URL.revokeObjectURL(a.href);
  }
- const oldPage=cbsModulePage;cbsModulePage=function(n){if(n==="Admissions & Enquiries"&&window.CBSAuth?.token&&roles.includes(window.CBSAuth.profile?.role))return page();return oldPage(n)};
- const oldBind=cbsBind;cbsBind=function(){oldBind();if(current!=="Admissions & Enquiries"||!window.CBSAuth?.token||!roles.includes(window.CBSAuth.profile?.role))return;
+ const oldPage=cbsModulePage;cbsModulePage=function(n){if(n==="Admissions & Enquiries"&&window.CBSAuth?.token){if(roles.includes(window.CBSAuth.profile?.role))return page();return "<div class='notice'>Your staff role does not have access to admissions records.</div>"}return oldPage(n)};
+ const oldBind=cbsBind;cbsBind=function(){if(current==="Admissions & Enquiries"&&window.CBSAuth?.token&&!roles.includes(window.CBSAuth.profile?.role))return;oldBind();if(current!=="Admissions & Enquiries"||!window.CBSAuth?.token||!roles.includes(window.CBSAuth.profile?.role))return;
   $("#liveAdmRefresh")?.addEventListener("click",load);$("#liveAdmExport")?.addEventListener("click",exportCsv);$("#liveAdmFilter")?.addEventListener("change",e=>{filter=e.target.value;renderView()});
   document.querySelectorAll("[data-live-adm]").forEach(b=>b.onclick=()=>{const [kind,id]=b.dataset.liveAdm.split("|");openRecord(kind,id)});
   if(!loaded)load();
