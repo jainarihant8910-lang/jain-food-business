@@ -22,4 +22,5 @@ jobs:
       - name: Validate JavaScript syntax and project configuration
         run: |
           npm run check
+          npm test
           node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8')); JSON.parse(require('fs').readFileSync('package.json','utf8'));"
