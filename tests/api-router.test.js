@@ -14,9 +14,9 @@ function response() {
   };
 }
 
-async function call(route, method = "GET") {
+async function call(route, method = "GET", body) {
   const res = response();
-  await handler({ method, query: { route }, headers: {} }, res);
+  await handler({ method, query: { route }, headers: {}, body }, res);
   return res;
 }
 
@@ -54,4 +54,22 @@ test("configuration endpoint never reports readiness without valid environment",
     if (oldKey === undefined) delete process.env.SUPABASE_ANON_KEY;
     else process.env.SUPABASE_ANON_KEY = oldKey;
   }
+});
+
+test("public admission applications require explicit privacy consent", async () => {
+  const res = await call("applications", "POST", {});
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body.error, /consent/i);
+});
+
+test("public enquiries require explicit privacy consent", async () => {
+  const res = await call("enquiries", "POST", {});
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body.error, /privacy notice/i);
+});
+
+test("honeypot submissions are accepted without creating a record", async () => {
+  const res = await call("enquiries", "POST", { website: "spam-bot" });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.ok, true);
 });
