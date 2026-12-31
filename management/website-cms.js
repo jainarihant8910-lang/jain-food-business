@@ -23,7 +23,7 @@
  const num=(v,lo,hi)=>Math.max(lo,Math.min(hi,Number(v)||lo));
  function form(s){return "<div class='form-grid'>"+
  field("Section name","cmsName",s.name)+
-  "<div class='field full'><label>Website page</label><select id='cmsPage'>"+["home","about","academics","facilities","admissions","contact","activities","awards","staff","messages","extracurricular","digital-activities","disclosure","competition-schedule","gallery","enquiry","notices"].map(p=>"<option value='"+p+"' "+((s.page||"home")===p?"selected":"")+">"+p.replace(/-/g," ").replace(/\\b\\w/g,ch=>ch.toUpperCase())+"</option>").join("")+"</select></div>"+
+  "<div class='field full'><label>Website page</label><select id='cmsPage'>"+["home","about","academics","facilities","admissions","contact","activities","awards","staff","messages","extracurricular","digital-activities","disclosure","competition-schedule","gallery","enquiry","notices"].map(p=>"<option value='"+p+"' "+((s.page||"home")===p?"selected":"")+">"+p.split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ")+"</option>").join("")+"</select></div>"+
   field("Eyebrow / small heading","cmsEyebrow",s.eyebrow)+
  "<div class='field full'><label>Main heading</label><textarea id='cmsTitle' rows='2'>"+esc(s.title)+"</textarea></div>"+
  "<div class='field full'><label>Supporting text</label><textarea id='cmsBody' rows='4'>"+esc(s.body)+"</textarea></div>"+
