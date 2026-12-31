@@ -10,6 +10,8 @@
  {id:"admissions",page:"home",name:"Admissions",visible:true,order:5,eyebrow:"ADMISSIONS",title:"Take the first step towards a bright future.",body:"Share your details with the school office. The admissions team can guide you through the next steps.",button:"Submit enquiry",buttonUrl:"#admissions",background:"#f6f7f6",align:"left",padding:95,width:900,imageUrl:""},
  {id:"apply-online",page:"home",name:"Online application",visible:true,order:6,eyebrow:"ONLINE APPLICATION",title:"Apply for admission",body:"Submit the applicant's details and note which documents are ready for the school office.",button:"Submit demo application",buttonUrl:"/pages/admissions.html",background:"#ffffff",align:"left",padding:80,width:900,imageUrl:""}
  ];
+ const extraPages=["about","academics","facilities","admissions","contact","activities","awards","staff","messages","extracurricular","digital-activities","disclosure","competition-schedule","gallery","enquiry","notices"];
+ extraPages.forEach((page,index)=>base.push({id:"page-"+page,page,name:page.replace(/-/g," ")+" page hero",visible:true,order:base.length+index,eyebrow:"",title:"",body:"",button:"",buttonUrl:"",background:"#ffffff",align:"left",padding:70,width:1100,imageUrl:""}));
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
  const safeUrl=v=>{v=String(v||"").trim();return /^(https?:\/\/|#[a-zA-Z0-9_-]+|\/)/.test(v)?v:""};
