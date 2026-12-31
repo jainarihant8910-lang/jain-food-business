@@ -14,7 +14,8 @@
     return "";
   };
   const pageSlug=location.pathname.replace(/\/$/,"").split("/").pop().replace(/\.html$/,"");
-  const pageName=!pageSlug||pageSlug==="index"?"home":pageSlug;
+  const pageQuery=new URLSearchParams(location.search);
+  const pageName=pageSlug==="content"?(pageQuery.get("slug")||"home"):(!pageSlug||pageSlug==="index"?"home":pageSlug);
   function applyGlobal(item){
     const brandName=String(item.brandName||"CBS Public School").slice(0,100);
     const brandLine=String(item.brandLine||"").slice(0,100);
