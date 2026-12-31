@@ -13,7 +13,7 @@ module.exports=async function handler(req,res){
   if(req.method==="POST"){
    if(!["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","office"].includes(auth.profile.role))return send(res,403,{error:"This role cannot create substitution assignments."});
    const d=req.body||{},date=d.duty_date;
-   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date||"")||!validText(d.timetable_entry_id,50)||!validText(d.substitute_teacher_user_id,50)||!validText(d.reason,300))return send(res,400,{error:"Date, timetable period, substitute teacher and reason are required."});
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!validText(d.timetable_entry_id,50)||!validText(d.substitute_teacher_user_id,50)||!validText(d.reason,300))return send(res,400,{error:"Date, timetable period, substitute teacher and reason are required."});
    const periods=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.timetable_entry_id)+"&status=eq.published&select=id,day,period,start_time,end_time,class_name,subject,teacher_name,teacher_user_id,room&limit=1",{token:auth.token});
    if(!periods.length)return send(res,404,{error:"Published timetable period not found."});
    const p=periods[0];if(!p.teacher_user_id)return send(res,409,{error:"The regular teacher account is not linked to this timetable period."});
