@@ -35,9 +35,17 @@
    "<div class='stats'>"+parts.join("")+"</div><div class='grid-two'><div class='panel'><div class='panel-head'><div><h2>School workspace</h2><p>Open a module to continue your authorised work.</p></div></div>"+available.map(([n,l])=>"<button class='secondary' data-live-dash-open='"+esc(n)+"' style='margin:5px'>"+esc(l)+" ↗</button>").join("")+"</div><div class='panel'><div class='panel-head'><div><h2>Latest notifications</h2><p>Updates addressed to your staff account.</p></div></div>"+(data.notifications?.items?.length?data.notifications.items.slice(0,6).map(x=>"<div class='activity-item'><i class='activity-dot'></i><div><b>"+esc(x.title)+"</b><small>"+esc(x.message)+"</small></div></div>").join(""):"<div class='empty'>No notifications yet.</div>")+"</div></div><div class='toolbar' style='margin-top:14px'><button class='secondary' id='liveDashRefresh'>Refresh dashboard</button></div>";
  }
  const oldPage=cbsModulePage;cbsModulePage=function(n){if(n==="Overview"&&window.CBSAuth?.token)return page();return oldPage(n)};
- const oldBind=cbsBind;cbsBind=function(){oldBind();if(current!=="Overview"||!window.CBSAuth?.token)return;
+ const oldBind=cbsBind;cbsBind=function(){oldBind();if(!window.CBSAuth?.token)return;
   const role=window.CBSAuth.profile?.role||"";
-  if(action)action.style.display=["super_admin","principal","vice_principal","office"].includes(role)?"inline-block":"none";
+  const canEditStudents=["super_admin","principal","vice_principal","office"].includes(role);
+  const canAdmissions=["super_admin","principal","vice_principal","admissions","office"].includes(role);
+  if(action){
+   action.style.display=current==="Overview"?(canEditStudents?"inline-block":"none"):current==="Students"?(canEditStudents?"inline-block":"none"):current==="Admissions & Enquiries"?(canAdmissions?"inline-block":"none"):"none";
+   if(current==="Overview")action.onclick=()=>{current="Students";renderView();document.getElementById("liveSisAdd")?.click()};
+   else if(current==="Students")action.onclick=()=>document.getElementById("liveSisAdd")?.click();
+   else if(current==="Admissions & Enquiries")action.onclick=()=>window.open("../pages/enquiry.html","_blank","noopener");
+  }
+  if(current!=="Overview")return;
   document.querySelectorAll("[data-live-dash-open]").forEach(b=>b.onclick=()=>go(b.dataset.liveDashOpen));
   document.getElementById("liveDashRefresh")?.addEventListener("click",load);
   if(!loaded)load();
