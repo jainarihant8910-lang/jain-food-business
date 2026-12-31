@@ -18,10 +18,26 @@
  const safeUrl=v=>{v=String(v||"").trim();return /^(https?:\/\/|#[a-zA-Z0-9_-]+|\/(?!\/))/.test(v)?v:""};
  const get=()=>{const x=read(DKEY)||read(PKEY);if(!Array.isArray(x))return base.map(o=>({...o}));const by=new Map(x.map(o=>[o.id,o]));return base.map(o=>({...o,...(by.get(o.id)||{})})).concat(x.filter(o=>!base.some(b=>b.id===o.id)))};
  const sorted=()=>get().sort((a,b)=>Number(a.order)-Number(b.order));
- let selected="home",undo=[],redo=[],remoteLoaded=false;
+ let selected="home",selectedElement=0,undo=[],redo=[],remoteLoaded=false;
  const snap=()=>JSON.stringify(sorted());
  const remember=()=>{undo.push(snap());if(undo.length>30)undo.shift();redo=[]};
  const num=(v,lo,hi)=>Math.max(lo,Math.min(hi,Number(v)||lo));
+ function elementEditor(s){
+  const elements=Array.isArray(s.elements)?s.elements:[];
+  const idx=elements.length?Math.min(selectedElement,elements.length-1):0;
+  const e=elements[idx]||{type:"paragraph",text:"",url:"",imageUrl:"",alt:"",height:28,width:100,align:"left"};
+  const types=["heading","paragraph","image","button","divider","spacer"];
+  return "<div class='panel' style='margin-top:14px;padding:14px'><div class='panel-head'><div><h3>Individual content elements</h3><p>Add and arrange headings, text, images, buttons and spacing inside this section.</p></div></div>"+
+   "<div class='toolbar'><select id='cmsElementSelect'>"+elements.map((x,i)=>"<option value='"+i+"' "+(i===idx?"selected":"")+">"+(i+1)+". "+esc(x.type||"element")+" · "+esc((x.text||x.alt||"").slice(0,28))+"</option>").join("")+"</select><button class='secondary' id='cmsElementAdd'>＋ Add element</button><button class='secondary' id='cmsElementUp' "+(idx<=0?"disabled":"")+">↑</button><button class='secondary' id='cmsElementDown' "+(idx>=elements.length-1?"disabled":"")+">↓</button><button class='secondary' id='cmsElementDelete' "+(!elements.length?"disabled":"")+">Delete</button></div>"+
+   "<div class='form-grid' style='margin-top:12px'><div class='field'><label>Element type</label><select id='cmsElementType'>"+types.map(t=>"<option value='"+t+"' "+(e.type===t?"selected":"")+">"+t.charAt(0).toUpperCase()+t.slice(1)+"</option>").join("")+"</select></div>"+
+   "<div class='field'><label>Alignment</label><select id='cmsElementAlign'><option value='left' "+(e.align!=="center"?"selected":"")+">Left</option><option value='center' "+(e.align==="center"?"selected":"")+">Centre</option></select></div>"+
+   "<div class='field full'><label>Text / button label</label><textarea id='cmsElementText' rows='2' maxlength='3000'>"+esc(e.text||"")+"</textarea></div>"+
+   "<div class='field full'><label>Link destination (for buttons)</label><input id='cmsElementUrl' type='url' value='"+esc(e.url||"")+"'></div>"+
+   "<div class='field full'><label>Image URL (HTTPS only)</label><input id='cmsElementImage' type='url' value='"+esc(e.imageUrl||"")+"'></div>"+
+   "<div class='field full'><label>Image alternative text</label><input id='cmsElementAlt' maxlength='160' value='"+esc(e.alt||"")+"'></div>"+
+   numberField("Element width (%)","cmsElementWidth",e.width||100,10,100)+numberField("Spacer height (px)","cmsElementHeight",e.height||28,0,600)+
+   "</div><p class='form-note'>Elements are rendered as safe text, links and images. Custom HTML and scripts are not accepted.</p></div>";
+ }
  function form(s){
   if(s.id==="site-settings")return "<div class='form-grid'>"+
    field("School name","cmsBrandName",s.brandName)+field("Brand subtitle","cmsBrandLine",s.brandLine)+
@@ -43,7 +59,7 @@
  numberField("Vertical padding (px)","cmsPadding",s.padding||80,0,220)+numberField("Content max width (px)","cmsWidth",s.width||900,280,1400)+
  "<div class='field full'><label>Background image URL (optional, HTTPS only)</label><input id='cmsImage' type='url' placeholder='https://…' value='"+esc(s.imageUrl||"")+"'></div>"+
  "<div class='field'><label>Visibility</label><select id='cmsVisible'><option value='true' "+(s.visible?"selected":"")+">Visible</option><option value='false' "+(!s.visible?"selected":"")+">Hidden</option></select></div>"+
- "</div>"}
+ "</div>"+elementEditor(s)}
  function field(label,id,value){return "<div class='field full'><label>"+label+"</label><input id='"+id+"' value='"+esc(value||"")+"'></div>"}
  function numberField(label,id,value,min,max){return "<div class='field'><label>"+label+"</label><input id='"+id+"' type='number' min='"+min+"' max='"+max+"' value='"+num(value,min,max)+"'></div>"}
  function page(){
@@ -64,13 +80,20 @@
    remember();s.brandName=$("cmsBrandName").value.trim().slice(0,100);s.brandLine=$("cmsBrandLine").value.trim().slice(0,100);s.navLinks=JSON.stringify(links);s.tagline=$("cmsTagline").value.trim().slice(0,240);s.phone=$("cmsPhone").value.trim().slice(0,30);s.email=$("cmsEmail").value.trim().slice(0,160);s.footerLine=$("cmsFooterLine").value.trim().slice(0,180);localStorage.setItem(DKEY,JSON.stringify(sorted()));return true;
   }
   s.name=$("cmsName").value.trim()||s.name;s.page=$("cmsPage").value;s.eyebrow=$("cmsEyebrow").value;s.title=$("cmsTitle").value;s.body=$("cmsBody").value;s.button=$("cmsButton").value;s.buttonUrl=safeUrl($("cmsButtonUrl").value);s.textColor=$("cmsTextColor").value;s.buttonColor=$("cmsButtonColor").value;s.titleSize=num($("cmsTitleSize").value,20,96);s.background=$("cmsBackground").value;s.align=$("cmsAlign").value;s.visible=$("cmsVisible").value==="true";s.padding=num($("cmsPadding").value,0,220);s.width=num($("cmsWidth").value,280,1400);s.imageUrl=safeUrl($("cmsImage").value);
+  s.elements=Array.isArray(s.elements)?s.elements:[];
+  const el=s.elements[selectedElement];
+  if(el){el.type=$("cmsElementType").value;el.text=$("cmsElementText").value.slice(0,3000);el.url=safeUrl($("cmsElementUrl").value);el.imageUrl=safeUrl($("cmsElementImage").value);el.alt=$("cmsElementAlt").value.slice(0,160);el.align=$("cmsElementAlign").value;el.width=num($("cmsElementWidth").value,10,100);el.height=num($("cmsElementHeight").value,0,600)}
   localStorage.setItem(DKEY,JSON.stringify(list));return true;
  }
  function $(id){return document.getElementById(id)}
  async function remote(path,method="GET",body){const token=window.CBSAuth?.token;if(!token)throw new Error("Staff session missing.");const r=await fetch(path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"CMS server request failed.");return d}
  const prevPage=cbsModulePage;cbsModulePage=function(n){return n==="Website Editor"?page():prevPage(n)};
  const prevBind=cbsBind;cbsBind=function(){prevBind();if(current!=="Website Editor")return;if(!remoteLoaded){remoteLoaded=true;(async()=>{try{const data=await remote("/api/cms");if(Array.isArray(data.published))localStorage.setItem(PKEY,JSON.stringify(data.published));else localStorage.removeItem(PKEY);if(Array.isArray(data.draft))localStorage.setItem(DKEY,JSON.stringify(data.draft));else localStorage.removeItem(DKEY);renderView()}catch(e){toast("Server CMS could not load: "+e.message)}})();return}
-  document.querySelectorAll("[data-cms-select]").forEach(b=>b.onclick=()=>{saveEditor();selected=b.dataset.cmsSelect;renderView()});
+  document.querySelectorAll("[data-cms-select]").forEach(b=>b.onclick=()=>{saveEditor();selected=b.dataset.cmsSelect;selectedElement=0;renderView()});
+  $("cmsElementSelect")?.addEventListener("change",e=>{saveEditor();selectedElement=Number(e.target.value)||0;renderView()});
+  $("cmsElementAdd")?.addEventListener("click",()=>{saveEditor();remember();const s=sorted().find(x=>x.id===selected);s.elements=Array.isArray(s.elements)?s.elements:[];s.elements.push({id:"element-"+Date.now(),type:"paragraph",text:"New paragraph",url:"",imageUrl:"",alt:"",align:"left",width:100,height:28});selectedElement=s.elements.length-1;localStorage.setItem(DKEY,JSON.stringify(sorted()));renderView()});
+  $("cmsElementDelete")?.addEventListener("click",()=>{saveEditor();const s=sorted().find(x=>x.id===selected);if(!s||!s.elements?.length)return;remember();s.elements.splice(selectedElement,1);selectedElement=Math.max(0,selectedElement-1);localStorage.setItem(DKEY,JSON.stringify(sorted()));renderView()});
+  [["cmsElementUp",-1],["cmsElementDown",1]].forEach(([id,delta])=>$(id)?.addEventListener("click",()=>{saveEditor();const s=sorted().find(x=>x.id===selected);const next=selectedElement+delta;if(!s||!s.elements||next<0||next>=s.elements.length)return;remember();[s.elements[selectedElement],s.elements[next]]=[s.elements[next],s.elements[selectedElement]];selectedElement=next;localStorage.setItem(DKEY,JSON.stringify(sorted()));renderView()}));
   let draggedSection=null;
   document.querySelectorAll("[data-cms-drag]").forEach(card=>{
    card.addEventListener("dragstart",e=>{draggedSection=card.dataset.cmsDrag;card.classList.add("is-dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",draggedSection)});
