@@ -10,15 +10,15 @@
 
 ## Setup required before the backend can run
 
-1. A school-authorised adult/administrator should create a Supabase project owned by CBS Public School.
+1. The CBS Supabase project is already connected and active (`CBS School Management`, project ref `polsrrlqjlbpekmtmxdm`, region `eu-west-1`). Do not create a duplicate project.
 2. For a **fresh project**, open the Supabase SQL Editor and run `supabase/complete_setup.sql` once. It bundles the schema and supporting migrations in the required order. Do not rerun the bundle over an existing live database; use the individual migration files only for a planned upgrade.
-3. In Supabase project settings, copy the project URL and the **publishable/anon public key**.
+3. The project's URL and publishable/anon public key are configured in the Vercel environment. Never add a service-role key to the frontend or repository.
 4. Connect this GitHub repository to a Vercel project. Use the repository root as the project root.
 5. In Vercel Project Settings → Environment Variables, add:
    - `SUPABASE_URL` = the Supabase project URL
    - `SUPABASE_ANON_KEY` = the Supabase publishable/anon key
-7. Redeploy the Vercel project after adding the variables.
-8. In Supabase Authentication, invite/create each authorised staff user. Public self-registration must remain disabled.
+7. Redeploy the Vercel project after any environment-variable change. The current production deployment must be checked against the latest Git commit before launch.
+8. In Supabase Authentication, invite/create each authorised staff user. Public self-registration must remain disabled. The connected database currently has zero Auth users, so staff sign-in cannot succeed until the first school-approved account is created.
 9. Copy the invited user's Auth UUID and add an approved staff profile from the Supabase SQL Editor. Example (replace placeholders):
    ```sql
    insert into public.staff_profiles (user_id, full_name, role)
@@ -88,28 +88,28 @@ The initial API currently permits admissions staff, office, principal, vice prin
 
 ## Current phase boundaries
 
-- Public admission enquiry and application forms submit through server API routes.
+- Public admission enquiry and application forms submit through server API routes and require explicit parent/guardian privacy consent. Database RLS independently enforces the consent flag.
 - Staff sign-in uses Supabase Auth and validates an active CBS staff profile.
 - The backend console reads server-side admissions, student, attendance, fee, timetable, exam, leave, substitution and notification records, subject to role permissions. The staff directory and timetable version history are also connected to authenticated APIs.
 - Website CMS drafts and published content use the backend when configured; the public page retains a local fallback.
 - **Attendance screen:** loads active students and saved attendance from the database, restricts teacher access to assigned classes, and saves daily status through the protected API.
 - **Fee screen:** loads fee accounts and payment history, creates accounts, records partial/full payments and shows outstanding balances. Payment recording uses a row-locked PostgreSQL function to prevent concurrent overpayment.
 - **Timetable screen:** loads server records and supports draft creation, draft editing/deletion, publishing and cancellation. Publishing is role-controlled and checks overlapping class, teacher and room allocations. Timetable version history and bulk editing are not yet migrated. PostgreSQL also enforces the draft/publish/cancel transition rules and draft-only deletion.
-- **Teacher Schedule screen:** displays the signed-in teacher's published periods, approved substitute duties and private notifications. It does not permit switching to another teacher identity.
-- **Staff leave desk:** the leave request portion is connected to the authenticated `/api/staff-leave` service. Signed-in staff can submit their own requests; authorised leaders can approve or reject; the API records decisions and creates staff notifications. The staff directory itself remains a local demo directory and is not an authoritative staff master. Staff leave and substitution migrations must be applied before live use. **Substitution Desk:** connected to the authenticated substitution API for viewing assignments, submitting requests against published timetable periods, approving/rejecting pending requests and cancelling approved assignments. The UI requires the substitute teacher's Supabase Auth UUID; it does not yet provide a searchable staff-account picker or a bulk full-day absence wizard. The API validates active teacher accounts, timetable clashes, approved leave and overlapping duties, and sends in-app notifications to the affected staff. Principal has monitoring/cancellation access but cannot approve; Vice Principal, Timetable Admin 1 and Super Admin can approve. The staff absence register and automatic creation of all affected duties from a full-day absence are still pending.
+- **Teacher Schedule screen:** displays the signed-in teacher's published periods, approved substitute duties and private notifications. The Teacher Portal now uses the signed-in identity and server-scoped class assignments; it no longer allows selecting another teacher identity.
+- **Staff leave desk:** the leave request portion is connected to the authenticated `/api/staff-leave` service. Signed-in staff can submit their own requests; authorised leaders can approve or reject; the API records decisions and creates staff notifications. The staff directory reads and updates authorised staff profiles through the backend. Creating Auth identities remains an administrator action in Supabase Auth; the application does not create passwords or public signups. Staff leave and substitution migrations must be applied before live use. **Substitution Desk:** connected to the authenticated substitution API for viewing assignments, submitting requests against published timetable periods, approving/rejecting pending requests and cancelling approved assignments. The UI requires the substitute teacher's Supabase Auth UUID; it does not yet provide a searchable staff-account picker or a bulk full-day absence wizard. The API validates active teacher accounts, timetable clashes, approved leave and overlapping duties, and sends in-app notifications to the affected staff. Principal has monitoring/cancellation access but cannot approve; Vice Principal, Timetable Admin 1 and Super Admin can approve. The staff absence register and automatic creation of all affected duties from a full-day absence are still pending.
 - **Digital school diary screen:** connected to the authenticated diary API. It loads server records, creates drafts for the signed-in staff account (which must have an active class assignment), and allows Principal, Vice Principal and Super Admin to publish drafts. Existing server entries are view-only; editing, deletion, parent/student visibility and notification delivery are not yet implemented. Run the separate migration `supabase/diary-calendar.sql` before enabling this module. Without a configured backend, the screen is clearly labelled demo mode and stores records only in this browser.
 - School calendar has a backend API and separate migration (`supabase/school-calendar.sql`) for event drafts and publication. The management calendar now loads server records after staff authentication, creates server-side drafts and lets Principal, Vice Principal or Super Admin publish drafts. Editing existing server events, withdrawal, deletion and audience notifications remain pending. Without a configured backend, the screen uses local demo data.
-- Examination marks have backend APIs and database tables, but the legacy exam entry, review and result-processing screens are not yet connected to them.
-- Student management still has local prototype workflows alongside the protected student API. Not every legacy student edit or promotion action is server-backed.
-- Application document checkboxes record document readiness only. Actual secure file uploads and private storage policies are not implemented.
+- The authenticated Exams & Results workflow reads student and assignment data, saves server-side marks drafts and uses protected submit/approve/publish transitions. Advanced result-processing settings and some report outputs remain prototype-only.
+- The Student Register uses the protected student API. Academic session promotion, class allocation, student exit and some extended student-file workflows remain browser-local prototypes and must not be used for official records.
+- Application document checkboxes record document readiness only. Actual secure file uploads and private storage policies are not implemented. Public forms now link to a privacy notice and require consent.
 - Audit events are appended for key backend writes. The audit table is not immutable against privileged database administrators, and not every workflow is covered.
 - Rate limiting, CAPTCHA, email/SMS delivery, automated backups, monitoring and formal security testing are still required before public production use.
 
 ## CMS publishing and database approval controls
 
 - The staff Website Editor can target the homepage and each dedicated school page, edit page-hero text, links, images, colour, typography, width, alignment and spacing, and add/reorder/hide custom content sections. The public pages load only published CMS content; staff drafts remain private behind staff authentication.
-- The editor's custom content sections are appended within the selected page. Existing page-specific modules such as forms, tables and gallery item collections are not yet all represented as drag-and-drop CMS components.
-- For an existing database that has already run the earlier migrations, apply `supabase/security-hardening.sql` as a separate migration. It restricts leave decisions to Principal, Vice Principal and Super Admin, and substitution approvals to Vice Principal, Timetable Admin 1 and Super Admin, with database triggers preventing direct REST updates from bypassing those transitions.
+- The editor supports page-specific hero settings and custom content sections with add, hide, reorder, edit and publish controls. Existing page-specific forms, tables, gallery item collections and some component positions are not yet all represented as drag-and-drop CMS components; this is not yet a complete visual page builder.
+- For an existing database, the security hardening and admissions privacy/consent migrations are recorded in `supabase/migrations/`. The live database was inspected after application; RLS now limits leave decisions and substitution approvals, and public admissions inserts require consent.
 - For a fresh database, `supabase/complete_setup.sql` includes the security-hardening migration at the end.
 
 ## Security and school-data warning
@@ -118,7 +118,7 @@ Do not enter real student, parent, staff, marks, fee or medical information unti
 
 Never put a Supabase service-role key, database password, private API key or staff password in GitHub. Do not share credentials in chat. The public anon key is intentionally used by the client and is safe only when RLS policies are correctly enabled.
 
-This repository does not contain a live database credential and cannot activate the backend until the school-owned Supabase and Vercel setup steps above are completed.
+The connected Supabase project is active and the Vercel environment variables are configured. The remaining activation prerequisite is provisioning the first school-approved Super Admin Auth account and matching `staff_profiles` row, followed by authenticated end-to-end testing.
 
 
 ### Teacher class and subject assignments
@@ -132,7 +132,7 @@ Apply `supabase/teacher-assignments.sql` after the main schema. It grants author
 - **Teacher assignments:** authorised timetable managers can list active teacher accounts, create class/subject assignments and deactivate assignments. The school must first create teacher Auth accounts and apply `supabase/teacher-assignments.sql`.
 - **Student register:** authenticated staff now read the server student register. Authorised office/leadership roles can add and edit student identity and guardian fields. Document file uploads and complete student-file management remain outstanding.
 
-These integrations have passed JavaScript syntax checks only. They have not been verified against a configured live Supabase project or real school accounts.
+The database schema and three project migrations have been inspected/applied, and GitHub CI runs JavaScript syntax checks plus API smoke tests. Authenticated end-to-end tests are still pending because no staff Auth account exists yet.
 
 
 ### Timetable version history
