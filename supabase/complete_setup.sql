@@ -85,14 +85,14 @@ drop policy if exists "super admin manage staff profiles" on public.staff_profil
 create policy "super admin manage staff profiles" on public.staff_profiles for all to authenticated using (public.cbs_staff_role() = 'super_admin') with check (public.cbs_staff_role() = 'super_admin');
 
 drop policy if exists "public submit enquiry" on public.admission_enquiries;
-create policy "public submit enquiry" on public.admission_enquiries for insert to anon, authenticated with check (status = 'new');
+create policy "public submit enquiry" on public.admission_enquiries for insert to anon, authenticated with check (status = 'new' and privacy_consent = true);
 drop policy if exists "admissions staff read enquiries" on public.admission_enquiries;
 create policy "admissions staff read enquiries" on public.admission_enquiries for select to authenticated using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'));
 drop policy if exists "admissions staff update enquiries" on public.admission_enquiries;
 create policy "admissions staff update enquiries" on public.admission_enquiries for update to authenticated using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office')) with check (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'));
 
 drop policy if exists "public submit application" on public.admission_applications;
-create policy "public submit application" on public.admission_applications for insert to anon, authenticated with check (status = 'received');
+create policy "public submit application" on public.admission_applications for insert to anon, authenticated with check (status = 'received' and privacy_consent = true);
 drop policy if exists "admissions staff read applications" on public.admission_applications;
 create policy "admissions staff read applications" on public.admission_applications for select to authenticated using (public.cbs_staff_role() in ('super_admin','principal','vice_principal','admissions','office'));
 drop policy if exists "admissions staff update applications" on public.admission_applications;
