@@ -128,11 +128,14 @@ Apply `supabase/teacher-assignments.sql` after the main schema. It grants author
 
 ### Latest frontend integrations
 
+- **Admissions & Enquiries:** the signed-in admissions workspace now reads website applications and enquiries from Supabase, updates workflow statuses through protected PATCH routes, records audit events and exports the combined register. Public enquiry fields are mapped to the database schema; both public forms require parent/guardian consent.
+- **Teacher Portal:** replaced the demo teacher selector with a signed-in teacher workspace. Timetable, class/subject assignments, attendance, exam marks and diary entries are fetched and saved through APIs that derive teacher identity from the access token.
+- **Overview dashboard:** signed-in staff see database-backed counts and personal notifications rather than fabricated demo totals.
 - **Examinations:** the authenticated Exams & Results screen reads marks and active students from the APIs, saves marks as server drafts, and uses server-validated draft/submitted/approved/published transitions. Published records can be printed in grouped student result-card format. Approval is restricted to Principal, Vice Principal and Super Admin.
 - **Teacher assignments:** authorised timetable managers can list active teacher accounts, create class/subject assignments and deactivate assignments. The school must first create teacher Auth accounts and apply `supabase/teacher-assignments.sql`.
 - **Student register:** authenticated staff now read the server student register. Authorised office/leadership roles can add and edit student identity and guardian fields. Document file uploads and complete student-file management remain outstanding.
 
-The database schema and three project migrations have been inspected/applied, and GitHub CI runs JavaScript syntax checks plus API smoke tests. Authenticated end-to-end tests are still pending because no staff Auth account exists yet.
+The database schema and five project migrations have been inspected/applied, and GitHub CI runs JavaScript syntax checks plus API smoke tests. Authenticated end-to-end tests are still pending because no staff Auth account exists yet.
 
 
 ### Timetable version history
