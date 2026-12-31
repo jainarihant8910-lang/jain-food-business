@@ -26,6 +26,9 @@
     const button=map.button?document.querySelector(map.button):null;
     if(button&&item.button){button.textContent=item.button;const href=safeUrl(item.buttonUrl);if(href)button.setAttribute("href",href)}
     if(item.background&&/^#[0-9a-f]{6}$/i.test(item.background))root.style.backgroundColor=item.background;
+    if(item.textColor&&/^#[0-9a-f]{6}$/i.test(item.textColor))root.style.color=item.textColor;
+    if(item.titleSize){const heading=root.querySelector(map.title);if(heading)heading.style.fontSize=Math.max(20,Math.min(96,Number(item.titleSize)))+"px"}
+    if(item.buttonColor&&/^#[0-9a-f]{6}$/i.test(item.buttonColor)){const action=map.button?document.querySelector(map.button):null;if(action){action.style.backgroundColor=item.buttonColor;action.style.borderColor=item.buttonColor}}
     if(Number.isFinite(Number(item.padding)))root.style.paddingBlock=Math.max(0,Math.min(220,Number(item.padding)))+"px";
     if(item.imageUrl&&/^https:\/\//i.test(item.imageUrl)){
       root.style.backgroundImage="linear-gradient(#102b4622,#102b4622),url("+JSON.stringify(item.imageUrl)+")";
@@ -45,7 +48,9 @@
     if(item.title){const title=document.createElement("h2");title.textContent=item.title;inner.append(title)}
     if(item.body){const body=document.createElement("p");body.textContent=item.body;inner.append(body)}
     const href=safeUrl(item.buttonUrl);
-    if(item.button&&href){const link=document.createElement("a");link.className="button";link.href=href;link.textContent=item.button;inner.append(link)}
+    if(item.button&&href){const link=document.createElement("a");link.className="button";link.href=href;link.textContent=item.button;if(item.buttonColor&&/^#[0-9a-f]{6}$/i.test(item.buttonColor))link.style.backgroundColor=item.buttonColor;if(item.textColor&&/^#[0-9a-f]{6}$/i.test(item.textColor))link.style.color=item.textColor;inner.append(link)}
+    if(item.textColor&&/^#[0-9a-f]{6}$/i.test(item.textColor))inner.style.color=item.textColor;
+    if(item.titleSize){const heading=inner.querySelector("h2");if(heading)heading.style.fontSize=Math.max(20,Math.min(96,Number(item.titleSize))+"px")}
     section.append(inner);const main=document.querySelector("main");const footer=document.querySelector(".site-footer");if(main)main.insertBefore(section,footer&&footer.parentElement===main?footer:null);
   }
   async function load(){
