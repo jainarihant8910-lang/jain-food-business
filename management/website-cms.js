@@ -34,6 +34,7 @@
    "<div class='field full'><label>Text / button label</label><textarea id='cmsElementText' rows='2' maxlength='3000'>"+esc(e.text||"")+"</textarea></div>"+
    "<div class='field full'><label>Link destination (for buttons)</label><input id='cmsElementUrl' type='url' value='"+esc(e.url||"")+"'></div>"+
    "<div class='field full'><label>Image URL (HTTPS only)</label><input id='cmsElementImage' type='url' value='"+esc(e.imageUrl||"")+"'></div>"+
+   "<div class='field full'><label>Upload image from device</label><input id='cmsElementUpload' type='file' accept='image/jpeg,image/png,image/webp,image/avif'><small>JPG, PNG, WEBP or AVIF · up to 10 MB</small></div>"+
    "<div class='field full'><label>Image alternative text</label><input id='cmsElementAlt' maxlength='160' value='"+esc(e.alt||"")+"'></div>"+
    numberField("Element width (%)","cmsElementWidth",e.width||100,10,100)+numberField("Spacer height (px)","cmsElementHeight",e.height||28,0,600)+
    "</div><p class='form-note'>Elements are rendered as safe text, links and images. Custom HTML and scripts are not accepted.</p></div>";
@@ -59,6 +60,7 @@
  "<div class='field'><label>Text alignment</label><select id='cmsAlign'><option value='left' "+(s.align==="left"?"selected":"")+">Left</option><option value='center' "+(s.align==="center"?"selected":"")+">Centre</option></select></div>"+
  numberField("Vertical padding (px)","cmsPadding",s.padding||80,0,220)+numberField("Content max width (px)","cmsWidth",s.width||900,280,1400)+
  "<div class='field full'><label>Background image URL (optional, HTTPS only)</label><input id='cmsImage' type='url' placeholder='https://…' value='"+esc(s.imageUrl||"")+"'></div>"+
+  "<div class='field full'><label>Upload background photo from device</label><input id='cmsSectionUpload' type='file' accept='image/jpeg,image/png,image/webp,image/avif'><small>JPG, PNG, WEBP or AVIF · up to 10 MB</small></div>"+
  "<div class='field'><label>Visibility</label><select id='cmsVisible'><option value='true' "+(s.visible?"selected":"")+">Visible</option><option value='false' "+(!s.visible?"selected":"")+">Hidden</option></select></div>"+
  "</div>"+elementEditor(s)}
  function field(label,id,value){return "<div class='field full'><label>"+label+"</label><input id='"+id+"' value='"+esc(value||"")+"'></div>"}
@@ -67,7 +69,7 @@
   const list=sorted(),s=list.find(x=>x.id===selected)||list[0];selected=s.id;
   const items=list.map((x,i)=>"<div class='module-card cms-sort-item' draggable='true' data-cms-drag='"+esc(x.id)+"' style='margin:8px 0;border-color:"+(x.id===selected?"#57849a":"var(--line)")+"'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px'><button class='link-btn' data-cms-select='"+esc(x.id)+"'>⠿ "+String(i+1).padStart(2,"0")+" · "+esc(x.name)+" <small>"+esc(x.page||"home")+"</small>"+"</button><span class='pill "+(x.visible?"":"amber")+"'>"+(x.visible?"Visible":"Hidden")+"</span></div><div class='toolbar'><button class='secondary' data-cms-up='"+esc(x.id)+"' "+(i===0?"disabled":"")+">↑ Up</button><button class='secondary' data-cms-down='"+esc(x.id)+"' "+(i===list.length-1?"disabled":"")+">↓ Down</button>"+((x.custom||x.dynamic)?"<button class='secondary' data-cms-delete='"+esc(x.id)+"'>Delete</button>":"")+"</div></div>").join("");
   return "<div class='notice'><b>Website Builder · page and element editor.</b> Create or delete public pages, add and reorder sections, and manage individual headings, text, images, buttons and spacing. Edit links, backgrounds, colours and layout. Changes remain drafts until published.</div>"+
-  "<div class='grid-two' style='margin-top:15px'><div class='panel'><div class='panel-head'><div><h2>Page structure</h2><p>Select a section to edit.</p></div><button class='secondary' id='cmsAddPage'>＋ Create page</button><button class='primary' id='cmsAdd'>＋ Add section</button></div>"+items+"</div>"+
+  "<div class='grid-two' style='margin-top:15px'><div class='panel'><div class='panel-head'><div><h2>Page structure</h2><p>Select a section to edit.</p></div><button class='secondary' id='cmsAddPage'>＋ Create page</button><button class='primary' id='cmsAdd'>＋ Add block</button></div>"+items+"</div>"+
   "<div class='panel'><div class='panel-head'><div><h2>Section settings</h2><p>Content, links and layout.</p></div></div><div id='cmsEditor'>"+form(s)+"</div><div class='toolbar' style='margin-top:14px'><button class='primary' id='cmsApply'>Apply settings</button><button class='secondary' id='cmsPreview'>Preview</button></div><div class='editor-preview' id='cmsPreviewBox' style='margin-top:14px;background:"+esc(s.background)+";padding:"+num(s.padding||80,0,220)+"px;text-align:"+esc(s.align)+";background-image:"+(s.imageUrl?"linear-gradient(#102b4666,#102b4666),url("+esc(s.imageUrl)+")":"none")+";background-size:cover;background-position:center'><div class='eyebrow'>"+esc(s.eyebrow)+"</div><h2>"+esc(s.title)+"</h2><p>"+esc(s.body)+"</p><b>"+esc(s.button)+"</b></div></div></div>"+
   "<div class='panel' style='margin-top:15px'><div class='panel-head'><div><h2>Draft and publishing</h2><p>Server-side draft and live publishing.</p></div><div class='toolbar'><button class='secondary' id='cmsUndo' "+(!undo.length?"disabled":"")+">↶ Undo</button><button class='secondary' id='cmsRedo' "+(!redo.length?"disabled":"")+">↷ Redo</button><button class='secondary' id='cmsSave'>Save draft</button><button class='primary' id='cmsPublish'>Publish live website</button><button class='secondary' id='cmsReset'>Discard draft</button></div></div><div class='notice'>Drafts and publishing use authenticated server-side storage. Browser history is a convenience only; the database remains authoritative.</div><div id='cmsVersions' style='margin-top:12px'>"+versionsHtml()+"</div></div>";
  }
@@ -87,11 +89,40 @@
   localStorage.setItem(DKEY,JSON.stringify(list));return true;
  }
  function $(id){return document.getElementById(id)}
+ async function uploadMedia(file){
+  if(!file)throw new Error("Choose an image first.");
+  const allowed={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};
+  if(!allowed[file.type])throw new Error("Use a JPG, PNG, WEBP or AVIF image.");
+  if(file.size>10*1024*1024)throw new Error("The image must be 10 MB or smaller.");
+  const token=window.CBSAuth?.token;
+  if(!token)throw new Error("Your staff session has expired. Sign in again.");
+  const response=await fetch("/api/config",{cache:"no-store"});
+  const config=await response.json();
+  if(!response.ok||!config.ready||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error("The media storage service is not configured.");
+  const base=config.supabaseUrl.replace(/\\/$/,"");
+  const fileName="uploads/"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+"."+allowed[file.type];
+  const uploaded=await fetch(base+"/storage/v1/object/cbs-website-media/"+fileName,{
+   method:"POST",
+   headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+token,"Content-Type":file.type,"x-upsert":"false"},
+   body:file
+  });
+  let result={};try{result=await uploaded.json()}catch(e){}
+  if(!uploaded.ok)throw new Error(result.message||result.error||"Image upload failed.");
+  return base+"/storage/v1/object/public/cbs-website-media/"+fileName;
+ }
  async function remote(path,method="GET",body){const token=window.CBSAuth?.token;if(!token)throw new Error("Staff session missing.");const r=await fetch(path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"CMS server request failed.");return d}
  const prevPage=cbsModulePage;cbsModulePage=function(n){return n==="Website Editor"?page():prevPage(n)};
  const prevBind=cbsBind;cbsBind=function(){prevBind();if(current!=="Website Editor")return;if(!remoteLoaded){remoteLoaded=true;(async()=>{try{const data=await remote("/api/cms");if(Array.isArray(data.published))localStorage.setItem(PKEY,JSON.stringify(data.published));else localStorage.removeItem(PKEY);if(Array.isArray(data.draft))localStorage.setItem(DKEY,JSON.stringify(data.draft));else localStorage.removeItem(DKEY);renderView()}catch(e){toast("Server CMS could not load: "+e.message)}})();return}
   document.querySelectorAll("[data-cms-select]").forEach(b=>b.onclick=()=>{saveEditor();selected=b.dataset.cmsSelect;selectedElement=0;renderView()});
   $("cmsElementSelect")?.addEventListener("change",e=>{saveEditor();selectedElement=Number(e.target.value)||0;renderView()});
+  $("cmsElementUpload")?.addEventListener("change",async e=>{
+   const file=e.target.files?.[0];if(!file)return;
+   try{saveEditor();toast("Uploading image…");const url=await uploadMedia(file);const s=sorted().find(x=>x.id===selected);if(!s)throw new Error("Selected block was not found.");s.elements=Array.isArray(s.elements)?s.elements:[];if(!s.elements[selectedElement])throw new Error("Select an image block before uploading.");s.elements[selectedElement].imageUrl=url;s.elements[selectedElement].type="image";localStorage.setItem(DKEY,JSON.stringify(sorted()));toast("Image uploaded and added to the block.");renderView()}catch(err){toast("Upload failed: "+err.message)}finally{e.target.value=""}
+  });
+  $("cmsSectionUpload")?.addEventListener("change",async e=>{
+   const file=e.target.files?.[0];if(!file)return;
+   try{saveEditor();toast("Uploading background photo…");const url=await uploadMedia(file);const s=sorted().find(x=>x.id===selected);if(!s)throw new Error("Selected section was not found.");s.imageUrl=url;localStorage.setItem(DKEY,JSON.stringify(sorted()));toast("Background photo uploaded.");renderView()}catch(err){toast("Upload failed: "+err.message)}finally{e.target.value=""}
+  });
   $("cmsElementAdd")?.addEventListener("click",()=>{saveEditor();remember();const s=sorted().find(x=>x.id===selected);s.elements=Array.isArray(s.elements)?s.elements:[];s.elements.push({id:"element-"+Date.now(),type:"paragraph",text:"New paragraph",url:"",imageUrl:"",alt:"",align:"left",width:100,height:28});selectedElement=s.elements.length-1;localStorage.setItem(DKEY,JSON.stringify(sorted()));renderView()});
   $("cmsElementDelete")?.addEventListener("click",()=>{saveEditor();const s=sorted().find(x=>x.id===selected);if(!s||!s.elements?.length)return;remember();s.elements.splice(selectedElement,1);selectedElement=Math.max(0,selectedElement-1);localStorage.setItem(DKEY,JSON.stringify(sorted()));renderView()});
   [["cmsElementUp",-1],["cmsElementDown",1]].forEach(([id,delta])=>$(id)?.addEventListener("click",()=>{saveEditor();const s=sorted().find(x=>x.id===selected);const next=selectedElement+delta;if(!s||!s.elements||next<0||next>=s.elements.length)return;remember();[s.elements[selectedElement],s.elements[next]]=[s.elements[next],s.elements[selectedElement]];selectedElement=next;localStorage.setItem(DKEY,JSON.stringify(sorted()));renderView()}));
