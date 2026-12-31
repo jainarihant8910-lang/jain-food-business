@@ -14,7 +14,9 @@ async function cbsSubmit(form,endpoint,messageId,successLabel){
  }catch(error){message.textContent=error.message+" Please contact the school office if this continues."}
  finally{if(button){button.disabled=false;button.textContent=endpoint==="/api/enquiries"?"Submit enquiry":"Submit application"}}
 }
-document.getElementById("menu")?.addEventListener("click",()=>document.getElementById("nav")?.classList.toggle("open"));
+const menuButton=document.getElementById("menu"),siteNav=document.getElementById("nav");
+menuButton?.addEventListener("click",()=>{const opened=siteNav?.classList.toggle("open")||false;menuButton.setAttribute("aria-expanded",String(opened));menuButton.setAttribute("aria-label",opened?"Close navigation":"Open navigation")});
+siteNav?.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{siteNav.classList.remove("open");menuButton?.setAttribute("aria-expanded","false");menuButton?.setAttribute("aria-label","Open navigation")}));
 document.getElementById("enquiryForm")?.addEventListener("submit",e=>{e.preventDefault();cbsSubmit(e.target,"/api/enquiries","formMessage","Your enquiry was submitted to the admissions system.")});
 document.getElementById("applicationForm")?.addEventListener("submit",e=>{e.preventDefault();cbsSubmit(e.target,"/api/applications","applicationMessage","Your application was submitted to the admissions system.")});
 (async function(){
