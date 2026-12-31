@@ -29,7 +29,7 @@
     if(item.textColor&&/^#[0-9a-f]{6}$/i.test(item.textColor))root.style.color=item.textColor;
     if(item.titleSize){const heading=root.querySelector(map.title);if(heading)heading.style.fontSize=Math.max(20,Math.min(96,Number(item.titleSize)))+"px"}
     if(item.buttonColor&&/^#[0-9a-f]{6}$/i.test(item.buttonColor)){const action=map.button?document.querySelector(map.button):null;if(action){action.style.backgroundColor=item.buttonColor;action.style.borderColor=item.buttonColor}}
-    if(Number.isFinite(Number(item.padding)))root.style.paddingBlock=Math.max(0,Math.min(220,Number(item.padding)))+"px";
+    if(item.padding!==null&&item.padding!==undefined&&item.padding!==""&&Number.isFinite(Number(item.padding)))root.style.paddingBlock=Math.max(0,Math.min(220,Number(item.padding)))+"px";
     if(item.imageUrl&&/^https:\/\//i.test(item.imageUrl)){
       root.style.backgroundImage="linear-gradient(#102b4622,#102b4622),url("+JSON.stringify(item.imageUrl)+")";
       root.style.backgroundSize="cover";root.style.backgroundPosition="center";
