@@ -15,7 +15,34 @@
   };
   const pageSlug=location.pathname.replace(/\/$/,"").split("/").pop().replace(/\.html$/,"");
   const pageName=!pageSlug||pageSlug==="index"?"home":pageSlug;
+  function applyGlobal(item){
+    const brandName=String(item.brandName||"CBS Public School").slice(0,100);
+    const brandLine=String(item.brandLine||"").slice(0,100);
+    document.querySelectorAll(".brand-name").forEach(el=>{el.textContent=brandName;const small=document.createElement("small");small.textContent=brandLine;el.append(small)});
+    document.querySelectorAll(".site-brand strong,.footer-grid>div:first-child h3").forEach(el=>el.textContent=brandName);
+    const tagline=String(item.tagline||"").slice(0,240);
+    document.querySelectorAll(".footer-main>p,.footer-grid>div:first-child p:last-child").forEach(el=>el.textContent=tagline);
+    const phone=String(item.phone||"").trim(),digits=phone.replace(/\\D/g,"");
+    if(digits.length>=10&&digits.length<=15)document.querySelectorAll('a[href^="tel:"]').forEach(el=>{el.href="tel:+"+digits;el.textContent=phone});
+    const email=String(item.email||"").trim();
+    if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))document.querySelectorAll('a[href^="mailto:"]').forEach(el=>{el.href="mailto:"+email;el.textContent=email});
+    try{
+      const links=JSON.parse(item.navLinks||"[]");
+      if(Array.isArray(links)&&links.length<=30)document.querySelectorAll("#nav,.site-nav").forEach(nav=>{
+        nav.replaceChildren();
+        links.forEach(entry=>{
+          if(!entry||typeof entry.label!=="string"||!entry.label.trim())return;
+          const href=safeUrl(entry.href);if(!href)return;
+          const a=document.createElement("a");a.href=href;a.textContent=entry.label.slice(0,80);
+          if(entry.cta)a.className=nav.classList.contains("site-nav")?"nav-cta":"portal-link";
+          nav.append(a);
+        });
+      });
+    }catch(error){/* Invalid stored navigation never breaks the public site. */}
+    if(item.footerLine)document.querySelectorAll(".footer-bottom span:first-child").forEach(el=>el.textContent=String(item.footerLine).slice(0,180));
+  }
   function apply(item){
+    if(item.id==="site-settings"){applyGlobal(item);return}
     let map=targets[item.id];
     if(item.id&&item.id.startsWith("page-")&&item.page===pageName)map={root:".page-hero",eyebrow:".hero-inner .eyebrow",title:".hero-inner h1",body:".hero-inner>p",button:null};
     if(!map||((item.page||"home")!==pageName))return;
