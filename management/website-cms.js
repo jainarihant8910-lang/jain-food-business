@@ -27,7 +27,10 @@
   field("Eyebrow / small heading","cmsEyebrow",s.eyebrow)+
  "<div class='field full'><label>Main heading</label><textarea id='cmsTitle' rows='2'>"+esc(s.title)+"</textarea></div>"+
  "<div class='field full'><label>Supporting text</label><textarea id='cmsBody' rows='4'>"+esc(s.body)+"</textarea></div>"+
- field("Button label","cmsButton",s.button)+field("Button destination (e.g. #admissions)","cmsButtonUrl",s.buttonUrl||"")+
+ field("Button label","cmsButton",s.button)+field("Button destination (e.g. /pages/admissions.html)","cmsButtonUrl",s.buttonUrl||"")+
+ "<div class='field'><label>Text colour</label><input id='cmsTextColor' type='color' value='"+(/^#[0-9a-f]{6}$/i.test(s.textColor||"")?s.textColor:"#172b38")+"'></div>"+
+ "<div class='field'><label>Button colour</label><input id='cmsButtonColor' type='color' value='"+(/^#[0-9a-f]{6}$/i.test(s.buttonColor||"")?s.buttonColor:"#b68a4c")+"'></div>"+
+ numberField("Heading size (px)","cmsTitleSize",s.titleSize||48,20,96)+
  "<div class='field'><label>Background colour</label><input id='cmsBackground' type='color' value='"+(/^#[0-9a-f]{6}$/i.test(s.background)?s.background:"#ffffff")+"'></div>"+
  "<div class='field'><label>Text alignment</label><select id='cmsAlign'><option value='left' "+(s.align==="left"?"selected":"")+">Left</option><option value='center' "+(s.align==="center"?"selected":"")+">Centre</option></select></div>"+
  numberField("Vertical padding (px)","cmsPadding",s.padding||80,0,220)+numberField("Content max width (px)","cmsWidth",s.width||900,280,1400)+
@@ -48,7 +51,7 @@
  function saveEditor(){
   const list=sorted(),s=list.find(x=>x.id===selected);if(!s)return false;
   remember();
-  s.name=$("cmsName").value.trim()||s.name;s.page=$("cmsPage").value;s.eyebrow=$("cmsEyebrow").value;s.title=$("cmsTitle").value;s.body=$("cmsBody").value;s.button=$("cmsButton").value;s.buttonUrl=safeUrl($("cmsButtonUrl").value);s.background=$("cmsBackground").value;s.align=$("cmsAlign").value;s.visible=$("cmsVisible").value==="true";s.padding=num($("cmsPadding").value,0,220);s.width=num($("cmsWidth").value,280,1400);s.imageUrl=safeUrl($("cmsImage").value);
+  s.name=$("cmsName").value.trim()||s.name;s.page=$("cmsPage").value;s.eyebrow=$("cmsEyebrow").value;s.title=$("cmsTitle").value;s.body=$("cmsBody").value;s.button=$("cmsButton").value;s.buttonUrl=safeUrl($("cmsButtonUrl").value);s.textColor=$("cmsTextColor").value;s.buttonColor=$("cmsButtonColor").value;s.titleSize=num($("cmsTitleSize").value,20,96);s.background=$("cmsBackground").value;s.align=$("cmsAlign").value;s.visible=$("cmsVisible").value==="true";s.padding=num($("cmsPadding").value,0,220);s.width=num($("cmsWidth").value,280,1400);s.imageUrl=safeUrl($("cmsImage").value);
   localStorage.setItem(DKEY,JSON.stringify(list));return true;
  }
  function $(id){return document.getElementById(id)}
