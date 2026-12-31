@@ -53,7 +53,7 @@
   const canAdmissions=["super_admin","principal","vice_principal","admissions","office"].includes(role);
   if(action){
    action.style.display=current==="Overview"?(canEditStudents?"inline-block":"none"):current==="Students"?(canEditStudents?"inline-block":"none"):current==="Admissions & Enquiries"?(canAdmissions?"inline-block":"none"):"none";
-   if(current==="Overview")action.onclick=()=>{current="Students";renderView();document.getElementById("liveSisAdd")?.click()};
+   if(current==="Overview")action.onclick=()=>{go("Students");document.getElementById("liveSisAdd")?.click()};
    else if(current==="Students")action.onclick=()=>document.getElementById("liveSisAdd")?.click();
    else if(current==="Admissions & Enquiries")action.onclick=()=>window.open("../pages/enquiry.html","_blank","noopener");
   }
