@@ -13,7 +13,8 @@
     if(/^https:\/\//i.test(v)||/^\/(?!\/)/.test(v))return v;
     return "";
   };
-  const pageName=location.pathname.replace(/\\/$/,"").split("/").pop().replace(/\\.html$/,"")||"home";
+  const pageSlug=location.pathname.replace(/\\/$/,"").split("/").pop().replace(/\\.html$/,"");
+  const pageName=!pageSlug||pageSlug==="index"?"home":pageSlug;
   function apply(item){
     let map=targets[item.id];
     if(item.id&&item.id.startsWith("page-")&&item.page===pageName)map={root:".page-hero",eyebrow:".hero-inner .eyebrow",title:".hero-inner h1",body:".hero-inner>p",button:null};
