@@ -4,7 +4,7 @@ const editors=["super_admin","principal","vice_principal","timetable_admin_1","t
 module.exports=async function handler(req,res){
  try{
   if(req.method==="GET"){
-   const auth=await staff(req,["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","teacher"]);
+   const auth=await staff(req,["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","teacher","office"]);
    if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    let path="/rest/v1/timetable_entries?select=id,day,period,start_time,end_time,class_name,subject,teacher_name,room,effective_from,status,version,created_at&order=day.asc,period.asc&limit=2000";
    if(auth.profile.role==="teacher")path+="&teacher_user_id=eq."+encodeURIComponent(auth.user.id);
