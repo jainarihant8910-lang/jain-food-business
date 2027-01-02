@@ -7,7 +7,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "check": "node --check api/index.js && for f in lib/cbs.js server-routes/*.js management/*.js public/site.js public/cms-renderer.js public/inner-pages.js tests/*.js; do node --check \"$f\" || exit 1; done",
-    "test": "node --test"
+    "check": "node --check api/index.js && for f in lib/cbs.js server-routes/*.js management/*.js public/site.js public/cms-renderer.js public/inner-pages.js; do node --check \"$f\" || exit 1; done",
+    "test": "node --test",
+    "build": "npm run check"
   }
 }
