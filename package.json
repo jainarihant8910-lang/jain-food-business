@@ -4,7 +4,7 @@
   "private": true,
   "description": "CBS Public School website and school management platform",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "check": "node --check api/index.js && for f in lib/*.js server-routes/*.js management/*.js public/site.js public/cms-renderer.js public/inner-pages.js; do node --check \"$f\" || exit 1; done",
