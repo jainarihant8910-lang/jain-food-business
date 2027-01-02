@@ -51,6 +51,19 @@ test("public admission applications require explicit privacy consent", async () 
   assert.match(res.body.error, /consent/i);
 });
 
+test("public enquiries reject a missing message before attempting a database write", async () => {
+  const res = await call("enquiries", "POST", {
+    privacy_consent: "on",
+    parent: "Sample Parent",
+    phone: "9876543210",
+    class: "XI",
+    student: "Sample Student",
+    message: ""
+  });
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body.error, /message/i);
+});
+
 test("public enquiries require explicit privacy consent", async () => {
   const res = await call("enquiries", "POST", {});
   assert.equal(res.statusCode, 400);
