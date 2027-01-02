@@ -19,6 +19,7 @@ function liveCandidateOptions(req){
   const regularBusy=livePeriods.some(p=>p.teacher_user_id===t.user_id&&p.day===day&&p.start_time<req.end_time&&p.end_time>req.start_time);
   const substitutionBusy=liveRows.some(x=>x.duty_date===req.duty_date&&x.substitute_teacher_user_id===t.user_id&&["pending","approved"].includes(x.status)&&x.start_time<req.end_time&&x.end_time>req.start_time);
   const absent=liveAttendance.some(x=>x.staff_user_id===t.user_id&&x.attendance_date===req.duty_date);
+  const onLeave=liveLeaves.some(x=>x.staff_user_id===t.user_id&&x.status==="approved"&&x.date_from<=req.duty_date&&x.date_to>=req.duty_date);
   return {teacher:t,expertise,regularBusy,substitutionBusy,absent,subjectMatch:expertise.includes(req.subject)};
  }).filter(x=>!x.regularBusy&&!x.substitutionBusy&&!x.absent&&!x.onLeave).sort((a,b)=>Number(b.subjectMatch)-Number(a.subjectMatch)||a.teacher.full_name.localeCompare(b.teacher.full_name));
 }
