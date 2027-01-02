@@ -65,6 +65,10 @@ test("main and inner pages expose the required navigation and responsive assets"
   assert.match(home, /pages\/enquiry\.html/);
   assert.match(home, /management\/index\.html/);
   assert.match(home, /name="privacy_consent"/, "Homepage enquiry must require privacy consent");
+  assert.match(home, /name="message"/, "Homepage enquiry must collect the message required by the API");
+  const siteCss = read("public/site.css");
+  assert.match(siteCss, /\.enquiry-card \.consent-line/);
+  assert.match(siteCss, /\.enquiry-card textarea/);
   assert.match(home, /pages\/privacy\.html/, "Homepage enquiry must link to the privacy notice");
 
   for (const file of publicPages.filter(file => file.startsWith("pages/"))) {
