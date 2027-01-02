@@ -1,5 +1,5 @@
 const { send, sb, staff, validText } = require("../lib/cbs");
-const editors=["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2"];
+const editors=["super_admin","vice_principal","timetable_admin_1","timetable_admin_2"];
 const approvers=["super_admin","vice_principal"];
 const fields=["day","period","start_time","end_time","class_name","subject","teacher_name","teacher_user_id","room","effective_from"];
 module.exports=async function handler(req,res){
