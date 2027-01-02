@@ -1,4 +1,5 @@
 const { send, sb, staff, validText, validPhone } = require("../lib/cbs");
+const { isDateOnly } = require("../lib/validation");
 module.exports = async function handler(req, res) {
   try {
     if (req.method === "GET") {
@@ -19,6 +20,7 @@ module.exports = async function handler(req, res) {
       if (auth.error) return send(res, auth.error.status, { error: auth.error.message });
       const d = req.body || {};
       if (!validText(d.admission_number, 40) || !validText(d.full_name, 120) || !validText(d.class_name, 30)) return send(res, 400, { error: "Admission number, student name and class are required." });
+      if (d.date_of_birth && !isDateOnly(d.date_of_birth)) return send(res, 400, { error: "Enter a valid date of birth." });
       if (d.guardian_phone && !validPhone(d.guardian_phone)) return send(res, 400, { error: "Guardian phone must contain 10 digits." });
       const row = {
         admission_number: d.admission_number.trim(),
@@ -46,7 +48,7 @@ module.exports = async function handler(req, res) {
         if (d.guardian_phone && !validPhone(d.guardian_phone)) return send(res, 400, { error: "Guardian phone must contain 10 digits." });
         patch.guardian_phone = d.guardian_phone ? d.guardian_phone.replace(/\D/g,"") : null;
       }
-      if (d.date_of_birth !== undefined) patch.date_of_birth = d.date_of_birth || null;
+      if (d.date_of_birth !== undefined) { if (d.date_of_birth && !isDateOnly(d.date_of_birth)) return send(res, 400, { error: "Enter a valid date of birth." }); patch.date_of_birth = d.date_of_birth || null; }
       if (!Object.keys(patch).length) return send(res, 400, { error: "No valid student fields supplied." });
       patch.updated_at = new Date().toISOString();
       const saved = await sb("/rest/v1/students?id=eq."+encodeURIComponent(d.id)+"&select=id,admission_number,full_name,class_name,section,status,updated_at", { method: "PATCH", token: auth.token, body: patch, headers: { Prefer: "return=representation" } });
