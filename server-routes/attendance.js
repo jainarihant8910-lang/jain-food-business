@@ -23,7 +23,7 @@ module.exports = async function handler(req,res){
   }
   if(req.method==="POST"){
    const d=req.body||{};
-   if(!validText(d.student_id,50)||!/^\d{4}-\d{2}-\d{2}$/.test(d.date||"")||!validText(d.class_name,30)||!["present","absent","late","excused"].includes(d.status))return send(res,400,{error:"Student, date, class and a valid attendance status are required."});
+   if(!validText(d.student_id,50)||!isDateOnly(d.date)||!validText(d.class_name,30)||!["present","absent","late","excused"].includes(d.status))return send(res,400,{error:"Student, date, class and a valid attendance status are required."});
    const student=await sb("/rest/v1/students?id=eq."+encodeURIComponent(d.student_id)+"&select=id,class_name,status&limit=1",{token:auth.token});
    if(!student.length||student[0].class_name!==d.class_name.trim()||student[0].status!=="active")return send(res,400,{error:"Selected student is not active in the specified class."});
    if(["teacher","vice_principal"].includes(auth.profile.role)){const assigned=await sb("/rest/v1/teacher_class_assignments?teacher_user_id=eq."+encodeURIComponent(auth.user.id)+"&class_name=eq."+encodeURIComponent(d.class_name.trim())+"&active=eq.true&is_class_teacher=eq.true&select=id&limit=1",{token:auth.token});if(!assigned.length)return send(res,403,{error:"Only the assigned class teacher can record attendance for this class."});}
