@@ -1,4 +1,5 @@
 const {send,sb,staff,validText}=require("../lib/cbs");
+const {isDateOnly}=require("../lib/validation");
 const viewers=["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","teacher","office"];
 const approvers=["super_admin","vice_principal"];
 module.exports=async function handler(req,res){
@@ -16,7 +17,7 @@ module.exports=async function handler(req,res){
    if(!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!validText(d.timetable_entry_id,50)||!validText(d.substitute_teacher_user_id,50)||!validText(d.reason,300))return send(res,400,{error:"Date, timetable period, substitute teacher and reason are required."});
    const periods=await sb("/rest/v1/timetable_entries?id=eq."+encodeURIComponent(d.timetable_entry_id)+"&status=eq.published&select=id,day,period,start_time,end_time,class_name,subject,teacher_name,teacher_user_id,room&limit=1",{token:auth.token});
    if(!periods.length)return send(res,404,{error:"Published timetable period not found."});
-   const p=periods[0];if(!p.teacher_user_id)return send(res,409,{error:"The regular teacher account is not linked to this timetable period."});
+   const p=periods[0];const dutyDay=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date(date+"T00:00:00.000Z").getUTCDay()];if(p.day!==dutyDay)return send(res,400,{error:"The selected timetable period does not match the day of the requested date."});if(!p.teacher_user_id)return send(res,409,{error:"The regular teacher account is not linked to this timetable period."});
    if(p.teacher_user_id===d.substitute_teacher_user_id)return send(res,400,{error:"The regular teacher cannot be their own substitute."});
    const candidate=await sb("/rest/v1/staff_profiles?user_id=eq."+encodeURIComponent(d.substitute_teacher_user_id)+"&active=eq.true&select=user_id,role,full_name&limit=1",{token:auth.token});
    if(!candidate.length||candidate[0].role!=="teacher")return send(res,400,{error:"Choose an active teacher account as the substitute."});
