@@ -1,7 +1,7 @@
 const {send,sb,staff,validText}=require("../lib/cbs");
 const {isDateOnly}=require("../lib/validation");
 const readers=["super_admin","vice_principal","teacher","office","admissions"];
-const publishers=["super_admin","principal","vice_principal"];
+const publishers=["super_admin","vice_principal"];
 module.exports=async function handler(req,res){
  try{
   const auth=await staff(req,readers);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
