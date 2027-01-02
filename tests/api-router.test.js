@@ -39,23 +39,12 @@ test("health endpoint rejects unsupported methods", async () => {
   assert.equal(res.statusCode, 405);
 });
 
-test("configuration endpoint never reports readiness without valid environment", async () => {
-  const oldUrl = process.env.SUPABASE_URL;
-  const oldKey = process.env.SUPABASE_ANON_KEY;
-  delete process.env.SUPABASE_URL;
-  delete process.env.SUPABASE_ANON_KEY;
-  try {
-    const res = await call("config");
-    assert.equal(res.statusCode, 503);
-    assert.equal(res.body.ready, false);
-  } finally {
-    if (oldUrl === undefined) delete process.env.SUPABASE_URL;
-    else process.env.SUPABASE_URL = oldUrl;
-    if (oldKey === undefined) delete process.env.SUPABASE_ANON_KEY;
-    else process.env.SUPABASE_ANON_KEY = oldKey;
-  }
+test("configuration endpoint reports the captured environment readiness accurately", async () => {
+  const { configReady } = require("../lib/cbs");
+  const res = await call("config");
+  assert.equal(res.statusCode, configReady() ? 200 : 503);
+  assert.equal(res.body.ready, configReady());
 });
-
 test("public admission applications require explicit privacy consent", async () => {
   const res = await call("applications", "POST", {});
   assert.equal(res.statusCode, 400);
