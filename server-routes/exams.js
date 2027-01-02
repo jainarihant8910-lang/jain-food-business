@@ -42,7 +42,7 @@ module.exports=async function handler(req,res){
    const current=rows[0].status;
    const allowed=(current==="draft"&&["submitted","draft"].includes(d.status))||(current==="submitted"&&["approved","draft"].includes(d.status))||(current==="approved"&&["published","draft"].includes(d.status));
    if(!allowed)return send(res,409,{error:"Invalid marks workflow transition."});
-   const saved=await sb("/rest/v1/exam_marks?id=eq."+encodeURIComponent(d.id)+"&status=eq."+encodeURIComponent(current)+"&select=id,status,updated_at",{method:"PATCH",token:auth.token,body:{status:d.status,reviewed_by:auth.user.id},headers:{Prefer:"return=representation"}});if(!saved.length)return send(res,409,{error:"This marks record was changed by another authorised user. Refresh before retrying."});
+   const saved=await sb("/rest/v1/exam_marks?id=eq."+encodeURIComponent(d.id)+"&status=eq."+encodeURIComponent(current)+"&select=id,status,updated_at",{method:"PATCH",token:auth.token,body:{status:d.status,reviewed_by:approvers.includes(auth.profile.role)?auth.user.id:null},headers:{Prefer:"return=representation"}});if(!saved.length)return send(res,409,{error:"This marks record was changed by another authorised user. Refresh before retrying."});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"exam_marks."+d.status,entity_type:"exam_marks",entity_id:d.id,metadata:{from:current,to:d.status}}});
    return send(res,200,{item:saved[0]});
   }
