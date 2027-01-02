@@ -38,7 +38,7 @@ module.exports=async function handler(req,res){
    const d=req.body||{};if(!validText(d.id,50)||!["approved","cancelled","rejected"].includes(d.status))return send(res,400,{error:"Assignment ID and valid decision are required."});
    if(d.status==="approved"&&!approvers.includes(auth.profile.role))return send(res,403,{error:"Only the Vice Principal or Super Admin can approve substitutions."});
    if(d.status==="rejected"&&!approvers.includes(auth.profile.role))return send(res,403,{error:"Only the Vice Principal or Super Admin can reject substitutions."});
-   if(d.status==="cancelled"&&!approvers.includes(auth.profile.role)&&auth.profile.role!=="principal")return send(res,403,{error:"Not authorised to cancel this substitution."});
+   if(d.status==="cancelled"&&!approvers.includes(auth.profile.role))return send(res,403,{error:"Not authorised to cancel this substitution."});
    const rows=await sb("/rest/v1/substitution_assignments?id=eq."+encodeURIComponent(d.id)+"&select=id,status,duty_date,timetable_entry_id,substitute_teacher_user_id,period,start_time,end_time&limit=1",{token:auth.token});
    if(!rows.length)return send(res,404,{error:"Assignment not found."});
    if(rows[0].status!=="pending"&&!(d.status==="cancelled"&&rows[0].status==="approved"))return send(res,409,{error:"This assignment cannot make that transition."});
