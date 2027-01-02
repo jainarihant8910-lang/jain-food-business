@@ -13,7 +13,7 @@ module.exports=async function handler(req,res){
   if(req.method==="POST"){
    const auth=await staff(req,editors);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    const d=req.body||{};
-   if(!validText(d.day,15)||!Number.isInteger(Number(d.period))||Number(d.period)<1||!validText(d.class_name,30)||!validText(d.subject,80)||!validText(d.teacher_name,120)||!/^\d{2}:\d{2}(:\d{2})?$/.test(d.start_time||"")||!/^\d{2}:\d{2}(:\d{2})?$/.test(d.end_time||"")||d.start_time>=d.end_time)return send(res,400,{error:"Provide a valid day, period, class, subject, teacher and start/end times."});
+   if(!["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].includes(d.day)||!Number.isInteger(Number(d.period))||Number(d.period)<1||Number(d.period)>16||!validText(d.class_name,30)||!validText(d.subject,80)||!validText(d.teacher_name,120)||!isTime(d.start_time)||!isTime(d.end_time)||d.start_time>=d.end_time)return send(res,400,{error:"Provide a valid day, period, class, subject, teacher and start/end times."});
    const row={day:d.day,period:Number(d.period),start_time:d.start_time,end_time:d.end_time,class_name:d.class_name.trim(),subject:d.subject.trim(),teacher_name:d.teacher_name.trim(),teacher_user_id:d.teacher_user_id||null,room:typeof d.room==="string"?d.room.trim().slice(0,40):null,effective_from:d.effective_from||null,status:"draft",version:Number(d.version)||1,created_by:auth.user.id};
    const conflict=await sb("/rest/v1/timetable_entries?select=id&status=eq.published&day=eq."+encodeURIComponent(row.day)+"&period=eq."+row.period+"&or=(class_name.eq."+encodeURIComponent(row.class_name)+",teacher_name.eq."+encodeURIComponent(row.teacher_name)+")&limit=1",{token:auth.token});
    if(conflict.length)return send(res,409,{error:"A published class or teacher timetable conflict exists for this day and period."});
@@ -36,7 +36,7 @@ module.exports=async function handler(req,res){
    const keys={day:15,class_name:30,subject:80,teacher_name:120,room:40};
    for(const [key,max] of Object.entries(keys))if(d[key]!==undefined){if(key!=="room"&&!validText(d[key],max))return send(res,400,{error:"Invalid "+key+" value."});patch[key]=typeof d[key]==="string"?d[key].trim().slice(0,max):d[key]}
    if(d.period!==undefined){if(!Number.isInteger(Number(d.period))||Number(d.period)<1||Number(d.period)>16)return send(res,400,{error:"Period must be a whole number from 1 to 16."});patch.period=Number(d.period)}
-   for(const key of ["start_time","end_time"])if(d[key]!==undefined){if(!/^\d{2}:\d{2}(:\d{2})?$/.test(d[key]))return send(res,400,{error:"Invalid period time."});patch[key]=d[key]}
+   for(const key of ["start_time","end_time"])if(d[key]!==undefined){if(!isTime(d[key]))return send(res,400,{error:"Invalid period time."});patch[key]=d[key]}
    if(d.effective_from!==undefined){if(d.effective_from&&!/^\d{4}-\d{2}-\d{2}$/.test(d.effective_from))return send(res,400,{error:"Invalid effective date."});patch.effective_from=d.effective_from||null}
    if(d.teacher_user_id!==undefined)patch.teacher_user_id=d.teacher_user_id||null;
    const merged={...old,...patch};
