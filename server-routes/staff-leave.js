@@ -1,17 +1,17 @@
 const {send,sb,staff,validText}=require("../lib/cbs");
 const {isDateOnly}=require("../lib/validation");
-const approvers=["super_admin","principal","vice_principal"];
+const approvers=["super_admin","vice_principal"];
 module.exports=async function handler(req,res){
  try{
   if(req.method==="GET"){
-   const auth=await staff(req,["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","teacher","office"]);
+   const auth=await staff(req,["super_admin","vice_principal","teacher"]);
    if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    let path="/rest/v1/staff_leave_requests?select=id,staff_user_id,leave_type,date_from,date_to,reason,status,reviewed_by,reviewed_at,created_at&order=created_at.desc&limit=1000";
    if(auth.profile.role==="teacher")path+="&staff_user_id=eq."+encodeURIComponent(auth.user.id);
    return send(res,200,{items:await sb(path,{token:auth.token})});
   }
   if(req.method==="POST"){
-   const auth=await staff(req,["super_admin","principal","vice_principal","teacher","office"]);
+   const auth=await staff(req,["super_admin","vice_principal","teacher"]);
    if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    const d=req.body||{},from=d.date_from,to=d.date_to;
    if(!validText(d.leave_type,40)||!validText(d.reason,500)||!isDateOnly(from)||!isDateOnly(to)||from>to)return send(res,400,{error:"Leave type, reason and valid date range are required."});
