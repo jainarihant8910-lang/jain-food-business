@@ -10,8 +10,9 @@ module.exports = async function handler(req, res) {
       const d = req.body || {};
       if (d.website !== undefined && d.website !== "") return send(res, 200, { ok: true });
       if (d.privacy_consent !== true && d.privacy_consent !== "on") return send(res, 400, { error: "Parent or guardian consent is required before submitting this application." });
-      const dobValid = isDateOnly(d.dob) && d.dob <= new Date().toISOString().slice(0,10);\n      const email = typeof d.email === "string" ? d.email.trim() : "";
-      if (!validText(d.student, 120) || !dobValid || !validText(d.class, 30) || !validText(d.parent, 120) || !validPhone(d.phone) || !validText(d.address, 500) || (email && (email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))) return send(res, 400, { error: "Complete the required application fields with a valid date of birth, contact number and email address." });
+      const dobValid = isDateOnly(d.dob) && d.dob <= new Date().toISOString().slice(0,10);
+      const email = typeof d.email === "string" ? d.email.trim() : "";
+      if (!validText(d.student, 120) || !dobValid || !validText(d.class, 30) || !validText(d.parent, 120) || !validPhone(d.phone) || !validText(d.address, 500) || (email && (!isEmail(email)))) return send(res, 400, { error: "Complete the required application fields with a valid date of birth, contact number and email address." });
       const docs = Array.isArray(d.documents) ? d.documents.filter(x => allowedDocs.includes(x)) : [];
       const row = { student_name:d.student.trim(), date_of_birth:d.dob, class_requested:d.class.trim(), parent_name:d.parent.trim(), phone:d.phone.replace(/\D/g,""), email:email?email.slice(0,160):null, address:d.address.trim(), documents_ready:docs, privacy_consent:true, privacy_consent_at:new Date().toISOString(), status:"received" };
       const saved = await sb("/rest/v1/admission_applications?select=id,reference,created_at", { method:"POST", body:row, headers:{Prefer:"return=representation"} });
