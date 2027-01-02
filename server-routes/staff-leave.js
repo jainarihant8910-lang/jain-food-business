@@ -4,7 +4,7 @@ const approvers=["super_admin","vice_principal"];
 module.exports=async function handler(req,res){
  try{
   if(req.method==="GET"){
-   const auth=await staff(req,["super_admin","vice_principal","teacher"]);
+   const auth=await staff(req,["teacher"]);
    if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    let path="/rest/v1/staff_leave_requests?select=id,staff_user_id,leave_type,date_from,date_to,reason,status,reviewed_by,reviewed_at,created_at&order=created_at.desc&limit=1000";
    if(auth.profile.role==="teacher")path+="&staff_user_id=eq."+encodeURIComponent(auth.user.id);
@@ -15,8 +15,7 @@ module.exports=async function handler(req,res){
    if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    const d=req.body||{},from=d.date_from,to=d.date_to;
    if(!validText(d.leave_type,40)||!validText(d.reason,500)||!isDateOnly(from)||!isDateOnly(to)||from>to)return send(res,400,{error:"Leave type, reason and valid date range are required."});
-   const target=auth.profile.role==="teacher"?auth.user.id:(d.staff_user_id||auth.user.id);
-   if(target!==auth.user.id&&!["super_admin","principal","vice_principal","office"].includes(auth.profile.role))return send(res,403,{error:"Cannot submit leave for another staff member."});
+   const target=auth.user.id;
    const overlap=await sb("/rest/v1/staff_leave_requests?staff_user_id=eq."+encodeURIComponent(target)+"&status=in.(pending,approved)&date_from=lte."+to+"&date_to=gte."+from+"&select=id&limit=1",{token:auth.token});
    if(overlap.length)return send(res,409,{error:"An overlapping pending or approved leave request already exists."});
    const saved=await sb("/rest/v1/staff_leave_requests?select=id,staff_user_id,leave_type,date_from,date_to,reason,status,created_at",{method:"POST",token:auth.token,body:{staff_user_id:target,leave_type:d.leave_type.trim(),date_from:from,date_to:to,reason:d.reason.trim(),status:"pending"},headers:{Prefer:"return=representation"}});
