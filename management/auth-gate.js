@@ -39,7 +39,17 @@
    return false;
   }
  }
- function logout(){clearSession();location.reload()}
+ async function logout(){
+  const token=sessionStorage.getItem(ACCESS_KEY);
+  try{
+   if(config?.ready&&token)await fetch(config.supabaseUrl.replace(/\/$/,"")+"/auth/v1/logout",{
+    method:"POST",
+    headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+token}
+   });
+  }catch(e){}
+  clearSession();
+  location.reload();
+ }
  $("cbsLoginForm").addEventListener("submit",async e=>{e.preventDefault();if(!config?.ready){error.textContent="Backend is not configured yet.";return}const button=$("cbsLoginButton");button.disabled=true;button.textContent="Signing in…";error.textContent="";try{const r=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:config.supabaseAnonKey,"Content-Type":"application/json"},body:JSON.stringify({email:$("cbsEmail").value.trim(),password:$("cbsPassword").value})});const d=await r.json();if(!r.ok||!d.access_token)throw new Error(d.msg||d.message||"Email or password was not accepted.");sessionStorage.setItem(ACCESS_KEY,d.access_token);if(d.refresh_token)sessionStorage.setItem(REFRESH_KEY,d.refresh_token);const verified=await verify(d.access_token,d.expires_in);if(!verified||!window.CBSAuth)throw new Error("This account is not an active CBS staff profile. Contact the school administrator.")}catch(e){error.textContent=e.message;clearSession()}finally{button.disabled=false;button.textContent="Sign in securely"}});
  loadConfig();
 })();
