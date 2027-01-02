@@ -30,7 +30,7 @@
     const phone=String(item.phone||"").trim(),digits=phone.replace(/\D/g,"");
     if(digits.length>=10&&digits.length<=15)document.querySelectorAll('a[href^="tel:"]').forEach(el=>{el.href="tel:+"+digits;el.textContent=phone});
     const email=String(item.email||"").trim();
-    if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))document.querySelectorAll('a[href^="mailto:"]').forEach(el=>{el.href="mailto:"+email;el.textContent=email});
+    if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))document.querySelectorAll('a[href^="mailto:"]').forEach(el=>{el.href="mailto:"+email;el.textContent=email});
     try{
       const links=JSON.parse(item.navLinks||"[]");
       if(Array.isArray(links)&&links.length<=30)document.querySelectorAll("#nav,.site-nav").forEach(nav=>{
