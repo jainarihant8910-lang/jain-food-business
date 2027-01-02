@@ -1,6 +1,6 @@
 const {send,sb,staff,validText}=require("../lib/cbs");
 const {isDateOnly}=require("../lib/validation");
-const viewers=["super_admin","principal","vice_principal","teacher","office"];
+const viewers=["super_admin","vice_principal","teacher","office"];
 const approvers=["super_admin","vice_principal"];
 module.exports=async function handler(req,res){
  try{
