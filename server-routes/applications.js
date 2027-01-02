@@ -1,6 +1,6 @@
 const { send, sb, validText, validPhone, staff } = require("../lib/cbs");
 const { isDateOnly, isEmail } = require("../lib/validation");
-const editors = ["super_admin","principal","vice_principal","admissions","office"];
+const editors = ["super_admin","admissions","office"];
 const allowedDocs = ["Birth certificate","Student photograph","Previous report card","Transfer certificate"];
 const allowedStatus = ["received","under_review","shortlisted","offer_made","admitted","rejected","withdrawn"];
 
