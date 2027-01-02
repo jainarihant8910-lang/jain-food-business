@@ -1,0 +1,26 @@
+-- Add indexes for public-schema foreign keys identified by the Supabase performance advisor.
+create index if not exists idx_att_marked_by on public.attendance_entries (marked_by);
+create index if not exists idx_audit_actor on public.audit_events (actor_user_id);
+create index if not exists idx_diary_created_by on public.diary_entries (created_by);
+create index if not exists idx_diary_published_by on public.diary_entries (published_by);
+create index if not exists idx_exam_window_updated_by on public.exam_mark_windows (updated_by);
+create index if not exists idx_exam_entered_by on public.exam_marks (entered_by);
+create index if not exists idx_exam_reviewed_by on public.exam_marks (reviewed_by);
+create index if not exists idx_fee_accounts_created_by on public.fee_accounts (created_by);
+create index if not exists idx_fee_payments_received_by on public.fee_payments (received_by);
+create index if not exists idx_events_created_by on public.school_events (created_by);
+create index if not exists idx_events_published_by on public.school_events (published_by);
+create index if not exists idx_staff_att_marked_by on public.staff_attendance_entries (marked_by);
+create index if not exists idx_staff_leave_reviewed_by on public.staff_leave_requests (reviewed_by);
+create index if not exists idx_sub_absent_teacher on public.substitution_assignments (absent_teacher_user_id);
+create index if not exists idx_sub_approved_by on public.substitution_assignments (approved_by);
+create index if not exists idx_sub_created_by on public.substitution_assignments (created_by);
+create index if not exists idx_sub_timetable_entry on public.substitution_assignments (timetable_entry_id);
+create index if not exists idx_sub_req_absent_teacher on public.substitution_requirements (absent_teacher_user_id);
+create index if not exists idx_sub_req_attendance on public.substitution_requirements (attendance_entry_id);
+create index if not exists idx_sub_req_timetable on public.substitution_requirements (timetable_entry_id);
+create index if not exists idx_timetable_created_by on public.timetable_entries (created_by);
+create index if not exists idx_timetable_versions_created_by on public.timetable_versions (created_by);
+create index if not exists idx_cms_drafts_updated_by on public.website_cms_drafts (updated_by);
+create index if not exists idx_cms_public_published_by on public.website_cms_public (published_by);
+create index if not exists idx_cms_versions_published_by on public.website_cms_versions (published_by);
