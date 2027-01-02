@@ -1,5 +1,5 @@
 const {send,sb,staff,validText}=require("../lib/cbs");
-const readers=["super_admin","vice_principal","timetable_admin_1","timetable_admin_2","office"];
+const readers=["super_admin","vice_principal","office"];
 module.exports=async function handler(req,res){
  try{
   if(req.method==="GET"){
