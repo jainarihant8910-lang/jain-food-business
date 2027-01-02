@@ -14,7 +14,7 @@ module.exports=async function handler(req,res){
    const auth=await staff(req,["super_admin","principal","vice_principal","teacher","office"]);
    if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    const d=req.body||{},from=d.date_from,to=d.date_to;
-   if(!validText(d.leave_type,40)||!validText(d.reason,500)||!/^\d{4}-\d{2}-\d{2}$/.test(from||"")||!/^\d{4}-\d{2}-\d{2}$/.test(to||"")||from>to)return send(res,400,{error:"Leave type, reason and valid date range are required."});
+   if(!validText(d.leave_type,40)||!validText(d.reason,500)||!isDateOnly(from)||!isDateOnly(to)||from>to)return send(res,400,{error:"Leave type, reason and valid date range are required."});
    const target=auth.profile.role==="teacher"?auth.user.id:(d.staff_user_id||auth.user.id);
    if(target!==auth.user.id&&!["super_admin","principal","vice_principal","office"].includes(auth.profile.role))return send(res,403,{error:"Cannot submit leave for another staff member."});
    const overlap=await sb("/rest/v1/staff_leave_requests?staff_user_id=eq."+encodeURIComponent(target)+"&status=in.(pending,approved)&date_from=lte."+to+"&date_to=gte."+from+"&select=id&limit=1",{token:auth.token});
