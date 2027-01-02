@@ -7,6 +7,7 @@ const routes = {
   students: require("../server-routes/students"),
   cms: require("../server-routes/cms"),
   attendance: require("../server-routes/attendance"),
+  "staff-attendance": require("../server-routes/staff-attendance"),
   fees: require("../server-routes/fees"),
   timetable: require("../server-routes/timetable"),
   "timetable-versions": require("../server-routes/timetable-versions"),
