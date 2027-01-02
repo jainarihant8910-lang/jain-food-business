@@ -4,7 +4,14 @@ module.exports = async function handler(req, res) {
     if (req.method === "GET") {
       const auth = await staff(req, ["super_admin","principal","vice_principal","teacher","office","admissions"]);
       if (auth.error) return send(res, auth.error.status, { error: auth.error.message });
-      const rows = await sb("/rest/v1/students?select=id,admission_number,full_name,date_of_birth,class_name,section,guardian_name,guardian_phone,address,status,created_at,updated_at&order=full_name.asc&limit=1000", { token: auth.token });
+      let path = "/rest/v1/students?select=id,admission_number,full_name,date_of_birth,class_name,section,guardian_name,guardian_phone,address,status,created_at,updated_at&order=full_name.asc&limit=1000";
+      if (auth.profile.role === "teacher") {
+        const assignments = await sb("/rest/v1/teacher_class_assignments?teacher_user_id=eq."+encodeURIComponent(auth.user.id)+"&active=eq.true&select=class_name", { token: auth.token });
+        const classes = [...new Set(assignments.map(x => x.class_name).filter(Boolean))];
+        if (!classes.length) return send(res, 200, { items: [] });
+        path = "/rest/v1/students?select=id,admission_number,full_name,class_name,section,status&status=eq.active&class_name=in.("+classes.map(encodeURIComponent).join(",")+")&order=full_name.asc&limit=1000";
+      }
+      const rows = await sb(path, { token: auth.token });
       return send(res, 200, { items: rows });
     }
     if (req.method === "POST") {
