@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { items: rows });
     }
     if (req.method === "POST") {
-      const auth = await staff(req, ["super_admin","principal","office"]);
+      const auth = await staff(req, ["super_admin","office"]);
       if (auth.error) return send(res, auth.error.status, { error: auth.error.message });
       const d = req.body || {};
       if (!validText(d.admission_number, 40) || !validText(d.full_name, 120) || !validText(d.class_name, 30)) return send(res, 400, { error: "Admission number, student name and class are required." });
@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
       return send(res, 201, { item: saved[0] });
     }
     if (req.method === "PATCH") {
-      const auth = await staff(req, ["super_admin","principal","office"]);
+      const auth = await staff(req, ["super_admin","office"]);
       if (auth.error) return send(res, auth.error.status, { error: auth.error.message });
       const d = req.body || {};
       if (!validText(d.id, 50)) return send(res, 400, { error: "Student record ID is required." });
