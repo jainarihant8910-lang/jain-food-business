@@ -82,6 +82,22 @@
       document.querySelectorAll("[data-cms-select]").forEach(button=>button.addEventListener("click",()=>setTimeout(render,0)));
     };
   }
+  /* The earlier shell still routed Website Editor to its static demo markup.
+     Route this one protected module through the authenticated CMS page and binder. */
+  const priorRender=window.renderView;
+  if(typeof priorRender==="function"){
+    window.renderView=function(){
+      if(window.current==="Website Editor" || document.getElementById("pageCrumb")?.textContent==="Website Editor"){
+        const target=document.getElementById("view");
+        if(target&&typeof window.cbsModulePage==="function"){
+          target.innerHTML=window.cbsModulePage("Website Editor");
+          if(typeof window.cbsBind==="function")window.cbsBind();
+          return;
+        }
+      }
+      return priorRender();
+    };
+  }
   const style=document.createElement("style");
   style.textContent=`
     .vb-panel{margin-top:16px;overflow:hidden}
