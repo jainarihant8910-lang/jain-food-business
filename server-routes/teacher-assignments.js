@@ -19,14 +19,15 @@ module.exports=async function handler(req,res){
    const target=await sb("/rest/v1/staff_profiles?user_id=eq."+encodeURIComponent(d.teacher_user_id)+"&select=user_id,role,active&limit=1",{token:auth.token});
    if(!target.length||target[0].role!=="teacher"||target[0].active!==true)return send(res,400,{error:"Select an active teacher account."});
    const row={teacher_user_id:d.teacher_user_id,class_name:d.class_name.trim(),subject:d.subject.trim(),active:true,is_class_teacher:d.is_class_teacher===true};
-   const saved=await sb("/rest/v1/teacher_class_assignments?select=id,teacher_user_id,class_name,subject,active,created_at",{method:"POST",token:auth.token,body:row,headers:{Prefer:"return=representation"}});
+   const saved=await sb("/rest/v1/teacher_class_assignments?select=id,teacher_user_id,class_name,subject,active,is_class_teacher,created_at",{method:"POST",token:auth.token,body:row,headers:{Prefer:"return=representation"}});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"teacher_assignment.create",entity_type:"teacher_class_assignment",entity_id:saved[0]?.id||null,metadata:{teacher_user_id:row.teacher_user_id,class_name:row.class_name,subject:row.subject}}});
    return send(res,201,{item:saved[0]});
   }
   if(req.method==="PATCH"){
    if(!managers.includes(auth.profile.role))return send(res,403,{error:"Only authorised timetable managers can change teacher assignments."});
-   const d=req.body||{};if(!validText(d.id,50)||typeof d.active!=="boolean")return send(res,400,{error:"Assignment ID and active status are required."});
-   const saved=await sb("/rest/v1/teacher_class_assignments?id=eq."+encodeURIComponent(d.id)+"&select=id,teacher_user_id,class_name,subject,active",{method:"PATCH",token:auth.token,body:{active:d.active},headers:{Prefer:"return=representation"}});
+   const d=req.body||{};if(!validText(d.id,50)||(!(typeof d.active==="boolean")&&typeof d.is_class_teacher!=="boolean"))return send(res,400,{error:"Assignment ID and a valid assignment update are required."});
+   const patch={};if(typeof d.active==="boolean")patch.active=d.active;if(typeof d.is_class_teacher==="boolean")patch.is_class_teacher=d.is_class_teacher;
+   const saved=await sb("/rest/v1/teacher_class_assignments?id=eq."+encodeURIComponent(d.id)+"&select=id,teacher_user_id,class_name,subject,active,is_class_teacher",{method:"PATCH",token:auth.token,body:patch,headers:{Prefer:"return=representation"}});
    if(!saved.length)return send(res,404,{error:"Teacher assignment not found."});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"teacher_assignment.status",entity_type:"teacher_class_assignment",entity_id:d.id,metadata:{active:d.active}}});
    return send(res,200,{item:saved[0]});
