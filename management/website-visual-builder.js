@@ -34,7 +34,8 @@
     const items=read().sort((a,b)=>Number(a.order||0)-Number(b.order||0));
     const id=selectedId(),section=items.find(x=>x.id===id)||fromEditor(id);
     const elements=Array.isArray(section.elements)?section.elements:[];
-    const deviceWidth={desktop:"100%",tablet:"768px",mobile:"390px"}[viewport];\n    const image= /^https:\\/\\//i.test(section.imageUrl||"") ? "background-image:url(&quot;"+esc(section.imageUrl)+"&quot;);" : "";
+    const deviceWidth={desktop:"100%",tablet:"768px",mobile:"390px"}[viewport];
+    const image=/^https:\/\//i.test(section.imageUrl||"") ? "background-image:url(&quot;"+esc(section.imageUrl)+"&quot;);" : "";
     const elementHtml=elements.map((e,i)=>{
       const width=Math.max(10,Math.min(100,Number(e.width)||100));
       let inner="";
