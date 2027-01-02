@@ -1,6 +1,6 @@
 const {send,sb,staff,validText}=require("../lib/cbs");
 const viewers=["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","teacher","office"];
-const approvers=["super_admin","vice_principal","timetable_admin_1"];
+const approvers=["super_admin","vice_principal"];
 module.exports=async function handler(req,res){
  try{
   const auth=await staff(req,viewers);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
@@ -28,14 +28,14 @@ module.exports=async function handler(req,res){
    if(timetableConflict.some(x=>x.start_time<p.end_time&&x.end_time>p.start_time))return send(res,409,{error:"The substitute has a regular timetable commitment during this period."});
    const saved=await sb("/rest/v1/substitution_assignments?select=id,duty_date,timetable_entry_id,absent_teacher_user_id,substitute_teacher_user_id,class_name,subject,period,start_time,end_time,room,status,reason,created_at",{method:"POST",token:auth.token,body:{duty_date:date,timetable_entry_id:p.id,absent_teacher_user_id:p.teacher_user_id,substitute_teacher_user_id:d.substitute_teacher_user_id,class_name:p.class_name,subject:p.subject,period:p.period,start_time:p.start_time,end_time:p.end_time,room:p.room,status:"pending",reason:d.reason.trim(),created_by:auth.user.id},headers:{Prefer:"return=representation"}});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"substitution.create",entity_type:"substitution_assignment",entity_id:saved[0]?.id,metadata:{date,period:p.period,class_name:p.class_name}}});
-   const approversList=await sb("/rest/v1/staff_profiles?active=eq.true&role=in.(super_admin,vice_principal,timetable_admin_1)&select=user_id",{token:auth.token});
+   const approversList=await sb("/rest/v1/staff_profiles?active=eq.true&role=in.(super_admin,vice_principal)&select=user_id",{token:auth.token});
    await Promise.all(approversList.map(x=>sb("/rest/v1/staff_notifications",{method:"POST",token:auth.token,body:{recipient_user_id:x.user_id,title:"Substitution approval required",message:"A substitution request is pending for "+date+", "+p.class_name+", period "+p.period+".",category:"substitution",entity_type:"substitution_assignment",entity_id:saved[0]?.id},headers:{Prefer:"return=minimal"}})));
    return send(res,201,{item:saved[0]});
   }
   if(req.method==="PATCH"){
    const d=req.body||{};if(!validText(d.id,50)||!["approved","cancelled","rejected"].includes(d.status))return send(res,400,{error:"Assignment ID and valid decision are required."});
-   if(d.status==="approved"&&!approvers.includes(auth.profile.role))return send(res,403,{error:"Only the Vice Principal, Timetable Admin 1 or Super Admin can approve substitutions."});
-   if(d.status==="rejected"&&!approvers.includes(auth.profile.role))return send(res,403,{error:"Only the Vice Principal, Timetable Admin 1 or Super Admin can reject substitutions."});
+   if(d.status==="approved"&&!approvers.includes(auth.profile.role))return send(res,403,{error:"Only the Vice Principal or Super Admin can approve substitutions."});
+   if(d.status==="rejected"&&!approvers.includes(auth.profile.role))return send(res,403,{error:"Only the Vice Principal or Super Admin can reject substitutions."});
    if(d.status==="cancelled"&&!approvers.includes(auth.profile.role)&&auth.profile.role!=="principal")return send(res,403,{error:"Not authorised to cancel this substitution."});
    const rows=await sb("/rest/v1/substitution_assignments?id=eq."+encodeURIComponent(d.id)+"&select=id,status,duty_date,substitute_teacher_user_id,period,start_time,end_time&limit=1",{token:auth.token});
    if(!rows.length)return send(res,404,{error:"Assignment not found."});
