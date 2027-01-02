@@ -13,6 +13,7 @@ module.exports=async function handler(req,res){
   if(req.method==="POST"){
    const d=req.body||{},amount=Number(d.amount),concession=Number(d.concession||0);
    if(!validText(d.student_id,50)||!validText(d.title,120)||!Number.isFinite(amount)||amount<=0||!Number.isFinite(concession)||concession<0||concession>amount||!isDateOnly(d.due_date))return send(res,400,{error:"Enter a student, fee title, valid amount, concession and due date."});
+   const student=await sb("/rest/v1/students?id=eq."+encodeURIComponent(d.student_id)+"&status=eq.active&select=id&limit=1",{token:auth.token});if(!student.length)return send(res,400,{error:"Select an active student before creating a fee account."});
    const saved=await sb("/rest/v1/fee_accounts?select=id,student_id,title,amount,concession,due_date,created_at",{method:"POST",token:auth.token,body:{student_id:d.student_id,title:d.title.trim(),amount,concession,due_date:d.due_date,created_by:auth.user.id},headers:{Prefer:"return=representation"}});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"fee.create",entity_type:"fee_account",entity_id:saved[0]?.id||null,metadata:{amount,concession}}});
    return send(res,201,{item:saved[0]});
