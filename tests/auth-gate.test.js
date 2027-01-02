@@ -35,6 +35,13 @@ test("visual CMS extension loads after its CMS and role-gate dependencies", () =
   assert.ok(authIndex >= 0 && cmsIndex > authIndex && builderIndex > cmsIndex);
 });
 
+test("teacher navigation exposes only the Teacher Portal", () => {
+  const teacher = auth.match(/teacher:\[(.*?)\],office:/s)?.[1] || "";
+  assert.match(teacher, /Teacher Portal/);
+  assert.doesNotMatch(teacher, /Fees & Accounts|Students|Staff Management|Admissions|Website Editor/);
+  assert.match(auth, /if\(d\.staff\.role==="teacher"\)\{const teacherNav/);
+});
+
 test("staff logout revokes the Supabase session before clearing local tokens", () => {
   assert.match(auth, /\/auth\/v1\/logout/);
   assert.match(auth, /async function logout\(\)/);
