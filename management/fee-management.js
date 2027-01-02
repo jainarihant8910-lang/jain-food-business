@@ -48,7 +48,8 @@
   }
   function bindLiveFeeActions(){
     document.querySelectorAll("[data-live-fee-pay]").forEach(b=>b.onclick=()=>livePaymentModal(b.dataset.liveFeePay));
-    document.querySelectorAll("[data-live-fee-history]").forEach(b=>b.onclick=()=>liveHistoryModal(b.dataset.liveFeeHistory));\n    document.querySelectorAll("[data-live-fee-print]").forEach(b=>b.onclick=()=>{const p=liveAccounts.flatMap(a=>(a.fee_payments||[]).map(x=>({a,p:x}))).find(x=>x.p.id===b.dataset.liveFeePrint);if(p)livePrintReceipt(p.a,p.p,liveStudent(p.a.student_id))});
+    document.querySelectorAll("[data-live-fee-history]").forEach(b=>b.onclick=()=>liveHistoryModal(b.dataset.liveFeeHistory));
+    document.querySelectorAll("[data-live-fee-print]").forEach(b=>b.onclick=()=>{const p=liveAccounts.flatMap(a=>(a.fee_payments||[]).map(x=>({a,p:x}))).find(x=>x.p.id===b.dataset.liveFeePrint);if(p)livePrintReceipt(p.a,p.p,liveStudent(p.a.student_id))});
   }
   function livePaymentModal(id){
     const a=liveAccounts.find(x=>x.id===id);if(!a)return;const s=liveStudent(a.student_id);
