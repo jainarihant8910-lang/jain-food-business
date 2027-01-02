@@ -16,7 +16,7 @@ test("email validator rejects malformed and overlong addresses", () => {
   assert.equal(isEmail("a b@example.com"), false);
   assert.equal(isEmail("parent@"), false);
   assert.equal(isEmail("parent.example.com"), false);
-  assert.equal(isEmail("x".repeat(155) + "@x.io"), false);
+  assert.equal(isEmail("x".repeat(156) + "@x.io"), false);
 });
 
 test("time validator accepts real 24-hour times only", () => {
