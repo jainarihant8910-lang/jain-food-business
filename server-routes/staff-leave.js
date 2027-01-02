@@ -4,11 +4,19 @@ const approvers=["super_admin","vice_principal"];
 module.exports=async function handler(req,res){
  try{
   if(req.method==="GET"){
-   const auth=await staff(req,["teacher"]);
+   const auth=await staff(req,["teacher","vice_principal","super_admin"]);
    if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    let path="/rest/v1/staff_leave_requests?select=id,staff_user_id,leave_type,date_from,date_to,reason,status,reviewed_by,reviewed_at,created_at&order=created_at.desc&limit=1000";
-   if(auth.profile.role==="teacher")path+="&staff_user_id=eq."+encodeURIComponent(auth.user.id);
-   return send(res,200,{items:await sb(path,{token:auth.token})});
+   if(auth.profile.role==="teacher"){
+    path+="&staff_user_id=eq."+encodeURIComponent(auth.user.id);
+    return send(res,200,{items:await sb(path,{token:auth.token})});
+   }
+   const [items,profiles]=await Promise.all([
+    sb(path,{token:auth.token}),
+    sb("/rest/v1/staff_profiles?select=user_id,full_name&active=eq.true&limit=1000",{token:auth.token})
+   ]);
+   const names=new Map((profiles||[]).map(profile=>[profile.user_id,profile.full_name]));
+   return send(res,200,{items:(items||[]).map(item=>({...item,staff_name:names.get(item.staff_user_id)||"Staff member"}))});
   }
   if(req.method==="POST"){
    const auth=await staff(req,["super_admin","vice_principal","teacher"]);
