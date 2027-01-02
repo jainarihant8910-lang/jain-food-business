@@ -40,7 +40,8 @@ module.exports=async function handler(req,res){
    const rows=await sb("/rest/v1/substitution_assignments?id=eq."+encodeURIComponent(d.id)+"&select=id,status,duty_date,substitute_teacher_user_id,period,start_time,end_time&limit=1",{token:auth.token});
    if(!rows.length)return send(res,404,{error:"Assignment not found."});
    if(rows[0].status!=="pending"&&!(d.status==="cancelled"&&rows[0].status==="approved"))return send(res,409,{error:"This assignment cannot make that transition."});
-   const saved=await sb("/rest/v1/substitution_assignments?id=eq."+encodeURIComponent(d.id)+"&select=id,status,approved_at",{method:"PATCH",token:auth.token,body:{status:d.status,approved_by:auth.user.id,approved_at:d.status==="approved"?new Date().toISOString():null},headers:{Prefer:"return=representation"}});
+   const saved=await sb("/rest/v1/substitution_assignments?id=eq."+encodeURIComponent(d.id)+"&status=eq."+encodeURIComponent(rows[0].status)+"&select=id,status,approved_at",{method:"PATCH",token:auth.token,body:{status:d.status,approved_by:auth.user.id,approved_at:d.status==="approved"?new Date().toISOString():null},headers:{Prefer:"return=representation"}});
+   if(!saved.length)return send(res,409,{error:"This assignment was updated by another authorised user. Refresh before taking action."});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"substitution."+d.status,entity_type:"substitution_assignment",entity_id:d.id,metadata:{status:d.status}}});
    if(["approved","rejected","cancelled"].includes(d.status)){
     const detail=rows[0];
@@ -50,5 +51,5 @@ module.exports=async function handler(req,res){
    return send(res,200,{item:saved[0]});
   }
   return send(res,405,{error:"Method not allowed."});
- }catch(e){return send(res,e.status&&e.status<500?e.status:500,{error:e.status?"Substitution request could not be completed.":"Substitution service unavailable."})}
+ }catch(e){if(e.status===409)return send(res,409,{error:"A substitute or class is already booked for an overlapping period. Refresh the substitution desk."});return send(res,e.status&&e.status<500?e.status:500,{error:e.status?"Substitution request could not be completed.":"Substitution service unavailable."})}
 };
