@@ -1,4 +1,5 @@
 const { send, sb, staff, validText } = require("../lib/cbs");
+const { isDateOnly } = require("../lib/validation");
 const roles=["super_admin","fee_counter"];
 module.exports=async function handler(req,res){
  try{
@@ -18,7 +19,7 @@ module.exports=async function handler(req,res){
   }
   if(req.method==="PATCH"){
    const d=req.body||{},amount=Number(d.amount);
-   if(!validText(d.account_id,50)||!Number.isFinite(amount)||amount<=0||!validText(d.method,30))return send(res,400,{error:"Account, positive payment amount and payment method are required."});
+   if(!validText(d.account_id,50)||!Number.isFinite(amount)||amount<=0||!["Bank Deposit","NEFT","RTGS","UPI","Cheque","Demand Draft"].includes(d.method))return send(res,400,{error:"Account, positive payment amount and payment method are required."});
    const result=await sb("/rest/v1/rpc/cbs_record_fee_payment",{method:"POST",token:auth.token,body:{p_account_id:d.account_id,p_amount:amount,p_method:d.method.trim().slice(0,30),p_reference:typeof d.reference==="string"?d.reference.trim().slice(0,80):null}});
    const payment=result[0];
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"fee.payment",entity_type:"fee_account",entity_id:d.account_id,metadata:{payment_id:payment?.payment_id,amount,method:d.method}}});
