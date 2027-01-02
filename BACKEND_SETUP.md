@@ -152,3 +152,18 @@ The database schema and five project migrations have been inspected/applied, and
 ### Staff directory
 
 `GET /api/staff-directory` lists staff profiles for authorised managers. `PATCH /api/staff-directory` is Super Admin only and can update the full name, approved role and active status of an existing profile. Staff Auth users must be invited/created first through the trusted Supabase Auth administration; this API intentionally cannot create credentials or public signups.
+
+## Production launch gates — do not skip
+
+The following items remain open even though the database and CI checks pass:
+
+1. **Enable leaked-password protection** in Supabase Auth password-security settings. The current Supabase security advisor reports it disabled: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+2. **Review the three SECURITY DEFINER RPC warnings.** The current functions are intentionally callable by authenticated staff and contain role checks; do not revoke them blindly because fee recording and the restricted leave-availability lookup depend on them. Re-run the security advisor after any change.
+3. **Add abuse controls to public forms.** Rate limiting and CAPTCHA/Bot protection are not yet implemented.
+4. **Configure and test backups, restore procedures, monitoring and alerting.** These are operational requirements, not code-only tasks.
+5. **Complete authenticated browser end-to-end tests** for every staff role, including direct URL/API attempts outside the role's allowed modules, token refresh, logout, uploads, publishing, fee receipts, exam approval and substitution workflows.
+6. **Complete or disable remaining prototype modules** before staff use. Certificate issuance, student exit/transfer, class allocation, some document workflows, parent/student portal features and some reporting remain incomplete or browser-local.
+7. **Obtain school approval** for the public website copy, school photographs, contact details, privacy notice, fee rules, staff role matrix, retention policy and data-processing responsibilities.
+8. **Deploy and verify a new preview from the latest branch commit** before any production promotion. The current production alias still points to an older `main` commit. Do not promote a preview until the full checklist passes.
+
+The current performance advisor reports no remaining performance warnings after indexing the public foreign keys, optimising `auth.uid()` policy calls and removing duplicate unique indexes. The current security advisor still reports the leaked-password protection setting and the three intentional SECURITY DEFINER functions above.
