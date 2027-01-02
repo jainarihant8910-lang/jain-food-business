@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { isDateOnly, isEmail } = require("../lib/validation");
+const { isDateOnly, isTime, isEmail } = require("../lib/validation");
 
 test("date-only validator accepts real calendar dates", () => {
   assert.equal(isDateOnly("2027-01-02"), true);
@@ -17,4 +17,12 @@ test("email validator rejects malformed and overlong addresses", () => {
   assert.equal(isEmail("parent@"), false);
   assert.equal(isEmail("parent.example.com"), false);
   assert.equal(isEmail("x".repeat(155) + "@x.io"), false);
+});
+
+test("time validator accepts real 24-hour times only", () => {
+  assert.equal(isTime("08:05"), true);
+  assert.equal(isTime("23:59:59"), true);
+  assert.equal(isTime("24:00"), false);
+  assert.equal(isTime("12:60"), false);
+  assert.equal(isTime("8:05"), false);
 });
