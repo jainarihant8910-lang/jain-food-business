@@ -1,4 +1,5 @@
 const { send, sb, staff, validText } = require("../lib/cbs");
+const { isTime } = require("../lib/validation");
 const editors=["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2"];
 module.exports=async function handler(req,res){
  try{
@@ -64,5 +65,5 @@ module.exports=async function handler(req,res){
    return send(res,200,{deleted:true,id:d.id});
   }
   return send(res,405,{error:"Method not allowed."});
- }catch(e){return send(res,e.status&&e.status<500?e.status:500,{error:e.status?"Timetable request could not be completed.":"Timetable service unavailable."})}
+ }catch(e){if(e.status===409)return send(res,409,{error:"A published class, teacher or room has an overlapping period. Refresh and review the timetable."});return send(res,e.status&&e.status<500?e.status:500,{error:e.status?"Timetable request could not be completed.":"Timetable service unavailable."})}
 };
