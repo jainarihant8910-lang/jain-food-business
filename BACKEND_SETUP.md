@@ -18,7 +18,7 @@
    - `SUPABASE_URL` = the Supabase project URL
    - `SUPABASE_ANON_KEY` = the Supabase publishable/anon key
 7. Redeploy the Vercel project after any environment-variable change. The current production deployment must be checked against the latest Git commit before launch.
-8. In Supabase Authentication, invite/create each authorised staff user. Public self-registration must remain disabled. The connected database currently has zero Auth users, so staff sign-in cannot succeed until the first school-approved account is created.
+8. In Supabase Authentication, invite/create each authorised staff user. Public self-registration must remain disabled. Staff Auth users and active staff profiles already exist in the connected database. Before launch, verify each account's identity, role, active status and access scope with the school; do not create duplicate accounts.
 9. Copy the invited user's Auth UUID and add an approved staff profile from the Supabase SQL Editor. Example (replace placeholders):
    ```sql
    insert into public.staff_profiles (user_id, full_name, role)
@@ -36,8 +36,11 @@
 - `teacher`
 - `admissions`
 - `office`
+- `fee_counter`
 
-The initial API currently permits admissions staff, office, principal, vice principal and super admin to read admissions records. Student read access is available to the listed academic/office roles. Student create/update access is restricted to super admin, principal, vice principal and office. Timetable roles are enforced in the timetable API: VP, Principal, Timetable Admin 1 and Super Admin can publish; Timetable Admin 2 can prepare drafts but cannot publish. Teachers can view only their own assigned timetable entries and student records in their active assigned classes. Attendance and teacher exam-entry access depend on active teacher-class and subject assignments. Exam marks follow draft → submitted → approved → published; only Principal, Vice Principal and Super Admin can approve/publish.
+The live role matrix is intentionally least-privilege. Principal and timetable-admin roles are restricted to the permissions explicitly enabled in the current application; do not assume older role descriptions below are current. Verify the role matrix against the live API and RLS policies before onboarding.
+
+The current live API and RLS role matrix is narrower than the original prototype. Teacher access is limited to assigned teaching work; Fee Counter is limited to Fees & Accounts; Admissions can access admissions and Website Editor; Office has operational student/admissions/teacher-attendance/substitution/staff functions; Vice Principal has designated approval and academic oversight functions; Super Admin has broad administration. Principal and Timetable Admin 1/2 remain restricted pending explicit permission approval. Confirm the exact UI/API/RLS permissions in the current branch before assigning real staff.
 
 ## API routes added
 
