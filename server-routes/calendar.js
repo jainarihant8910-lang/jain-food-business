@@ -15,7 +15,7 @@ module.exports=async function handler(req,res){
   }
   if(req.method==="POST"){
    const d=req.body||{};
-   if(!validText(d.title,160)||!validText(d.category,40)||!validText(d.audience,60)||!/^\d{4}-\d{2}-\d{2}$/.test(d.date_from||"")||!/^\d{4}-\d{2}-\d{2}$/.test(d.date_to||"")||d.date_to<d.date_from)return send(res,400,{error:"Title, category, audience and valid dates are required."});
+   if(!validText(d.title,160)||!validText(d.category,40)||!validText(d.audience,60)||!isDateOnly(d.date_from)||!isDateOnly(d.date_to)||d.date_to<d.date_from)return send(res,400,{error:"Title, category, audience and valid dates are required."});
    const saved=await sb("/rest/v1/school_events?select=id,title,category,date_from,date_to,start_time,end_time,audience,venue,description,status,created_at",{method:"POST",token:auth.token,body:{title:d.title.trim(),category:d.category.trim(),date_from:d.date_from,date_to:d.date_to,start_time:d.start_time||null,end_time:d.end_time||null,audience:d.audience.trim(),venue:typeof d.venue==="string"?d.venue.trim():"",description:typeof d.description==="string"?d.description.trim():"",status:"draft",created_by:auth.user.id},headers:{Prefer:"return=representation"}});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"calendar.create",entity_type:"school_event",entity_id:saved[0]?.id,metadata:{category:d.category,date_from:d.date_from,date_to:d.date_to}}});
    return send(res,201,{item:saved[0]});
