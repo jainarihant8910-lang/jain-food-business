@@ -1,6 +1,6 @@
 const { send, sb, staff, validText } = require("../lib/cbs");
 const { isDateOnly } = require("../lib/validation");
-const readers = ["super_admin","principal","vice_principal","office","teacher"];
+const readers = ["super_admin","vice_principal","office","teacher"];
 module.exports = async function handler(req,res) {
   try {
     const auth = await staff(req, readers);
