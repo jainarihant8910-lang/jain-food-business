@@ -8,11 +8,11 @@ module.exports=async function handler(req,res){
    return send(res,200,{items:rows,canManage:auth.profile.role==="super_admin"});
   }
   if(req.method==="POST"){
-   const auth=await staff(req,["super_admin"]);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
+   const auth=await staff(req,["super_admin","office"]);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    const d=req.body||{};
    if(!validText(d.user_id,50)||!validText(d.full_name,120))return send(res,400,{error:"Auth user ID and full name are required."});
    const allowed=["principal","vice_principal","timetable_admin_1","timetable_admin_2","teacher","admissions","office","fee_counter"];
-   if(!allowed.includes(d.role))return send(res,400,{error:"Choose a valid staff role."});
+   if(!allowed.includes(d.role)||(auth.profile.role==="office"&&d.role!=="teacher"))return send(res,403,{error:"Office can register teacher profiles only. Super Admin assigns other staff roles."});
    const saved=await sb("/rest/v1/staff_profiles?select=user_id,full_name,role,active,created_at",{method:"POST",token:auth.token,body:{user_id:d.user_id.trim(),full_name:d.full_name.trim(),role:d.role,active:true},headers:{Prefer:"return=representation"}});
    if(!saved.length)return send(res,400,{error:"Staff profile could not be created. Check the Auth user ID and whether a profile already exists."});
    await sb("/rest/v1/audit_events",{method:"POST",token:auth.token,body:{actor_user_id:auth.user.id,action:"staff.profile_create",entity_type:"staff_profile",entity_id:d.user_id,metadata:{role:d.role,active:true}}});
