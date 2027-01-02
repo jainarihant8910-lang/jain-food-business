@@ -19,7 +19,7 @@ module.exports=async function handler(req,res){
    return send(res,200,{items:(items||[]).map(item=>({...item,staff_name:names.get(item.staff_user_id)||"Staff member"}))});
   }
   if(req.method==="POST"){
-   const auth=await staff(req,["super_admin","vice_principal","teacher"]);
+   const auth=await staff(req,["teacher"]);
    if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
    const d=req.body||{},from=d.date_from,to=d.date_to;
    if(!validText(d.leave_type,40)||!validText(d.reason,500)||!isDateOnly(from)||!isDateOnly(to)||from>to)return send(res,400,{error:"Leave type, reason and valid date range are required."});
