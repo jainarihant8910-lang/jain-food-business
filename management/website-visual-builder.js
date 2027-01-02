@@ -58,8 +58,11 @@
         if(!target||!Array.isArray(target.elements)||from===to||from<0||to<0||from>=target.elements.length||to>=target.elements.length)return;
         const moved=target.elements.splice(from,1)[0];target.elements.splice(to,0,moved);
         localStorage.setItem(DKEY,JSON.stringify(all));
-        const select=document.getElementById("cmsElementSelect");if(select)select.value=String(to);
-        document.getElementById("cmsApply")?.click();
+        if(typeof window.renderView==="function")window.renderView();
+        setTimeout(()=>{
+          const picker=document.querySelector("[data-cms-element-pick='"+to+"']");
+          picker?.click();
+        },0);
       });
     });
   }
