@@ -1,6 +1,6 @@
 /* Secure class-teacher designation for authorised school timetable managers. */
 (function(){
- const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"}[c]));
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
  const allowed=["super_admin","principal","vice_principal","timetable_admin_1"];
  let rows=[],teachers=[],busy=false,error="",loaded=false;
  const api=async(method,body)=>{const token=window.CBSAuth?.token;if(!token)throw new Error("Staff session missing.");const r=await fetch("/api/teacher-assignments",{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Class teacher assignment request failed.");return d};
