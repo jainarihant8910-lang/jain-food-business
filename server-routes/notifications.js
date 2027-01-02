@@ -1,7 +1,7 @@
 const {send,sb,staff,validText}=require("../lib/cbs");
 module.exports=async function handler(req,res){
  try{
-  const auth=await staff(req,["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","teacher","admissions","office"]);
+  const auth=await staff(req,["super_admin","principal","vice_principal","timetable_admin_1","timetable_admin_2","teacher","admissions","office","fee_counter"]);
   if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
   if(req.method==="GET"){
    const q=new URL(req.url,"http://localhost").searchParams;
