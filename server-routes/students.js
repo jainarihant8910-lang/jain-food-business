@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
       return send(res, 201, { item: saved[0] });
     }
     if (req.method === "PATCH") {
-      const auth = await staff(req, ["super_admin","principal","vice_principal","office"]);
+      const auth = await staff(req, ["super_admin","principal","office"]);
       if (auth.error) return send(res, auth.error.status, { error: auth.error.message });
       const d = req.body || {};
       if (!validText(d.id, 50)) return send(res, 400, { error: "Student record ID is required." });
