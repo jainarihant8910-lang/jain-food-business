@@ -34,3 +34,9 @@ test("visual CMS extension loads after its CMS and role-gate dependencies", () =
   const builderIndex = html.indexOf('src="website-visual-builder.js"');
   assert.ok(authIndex >= 0 && cmsIndex > authIndex && builderIndex > cmsIndex);
 });
+
+test("staff logout revokes the Supabase session before clearing local tokens", () => {
+  assert.match(auth, /\/auth\/v1\/logout/);
+  assert.match(auth, /async function logout\(\)/);
+  assert.match(auth, /clearSession\(\);\s*location\.reload\(\)/);
+});
