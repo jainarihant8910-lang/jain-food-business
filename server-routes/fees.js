@@ -1,5 +1,5 @@
 const { send, sb, staff, validText } = require("../lib/cbs");
-const roles=["super_admin","principal","vice_principal","office"];
+const roles=["super_admin","fee_counter"];
 module.exports=async function handler(req,res){
  try{
   const auth=await staff(req,roles);if(auth.error)return send(res,auth.error.status,{error:auth.error.message});
