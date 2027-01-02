@@ -1,6 +1,6 @@
 const { send, sb, staff, validText } = require("../lib/cbs");
-const viewRoles=["super_admin","principal","vice_principal","teacher","office"];
-const approvers=["super_admin","principal","vice_principal"];
+const viewRoles=["super_admin","vice_principal","teacher","office"];
+const approvers=["super_admin","vice_principal"];
 module.exports=async function handler(req,res){
  try{
   if(req.method==="GET"){
