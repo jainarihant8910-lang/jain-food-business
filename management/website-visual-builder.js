@@ -41,7 +41,7 @@
       let inner="";
       if(e.type==="heading")inner="<strong>"+esc(e.text||"Heading")+"</strong>";
       else if(e.type==="paragraph")inner="<span>"+esc(e.text||"Text block")+"</span>";
-      else if(e.type==="image")inner=e.imageUrl?"<img src='"+esc(e.imageUrl)+"' alt='"+esc(e.alt||"")+"' loading='lazy'>":"<span>Image placeholder</span>";
+      else if(e.type==="image")inner=/^https:\/\//i.test(e.imageUrl||"")?"<img src='"+esc(e.imageUrl)+"' alt='"+esc(e.alt||"")+"' loading='lazy'>":"<span>Image placeholder</span>";
       else if(e.type==="button")inner="<span class='vb-button'>"+esc(e.text||"Button")+"</span>";
       else if(e.type==="divider")inner="<hr>";
       else if(e.type==="spacer")inner="<span class='vb-spacer'>Spacer · "+Math.max(0,Math.min(600,Number(e.height)||28))+" px</span>";
