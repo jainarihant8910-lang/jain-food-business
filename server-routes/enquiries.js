@@ -15,7 +15,7 @@ module.exports=async function handler(req,res){
    if(!validText(name,120)||!validPhone(d.phone)||!validText(cls,30)||message.length<5||message.length>3000||type.length>60)return send(res,400,{error:"Enter your name, a valid 10-digit phone number and a message of 5–3000 characters."});
    const student=validText(d.student,120)?d.student.trim():"Not specified";
    const email=typeof d.email==="string"&&d.email.trim()?d.email.trim().slice(0,160):null;
-   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return send(res,400,{error:"Enter a valid email address."});
+   if(email&&!isEmail(email))return send(res,400,{error:"Enter a valid email address."});
    const row={parent_name:name.trim(),student_name:student,class_requested:cls,phone:d.phone.replace(/\D/g,""),email,enquiry_type:type.slice(0,60),message,privacy_consent:true,privacy_consent_at:new Date().toISOString(),status:"new"};
    const saved=await sb("/rest/v1/admission_enquiries?select=id,reference,created_at",{method:"POST",body:row,headers:{Prefer:"return=representation"}});
    return send(res,201,{ok:true,reference:saved[0]?.reference||null});
