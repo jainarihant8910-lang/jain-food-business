@@ -20,7 +20,8 @@ function liveCandidateOptions(req){
   const substitutionBusy=liveRows.some(x=>x.duty_date===req.duty_date&&x.substitute_teacher_user_id===t.user_id&&["pending","approved"].includes(x.status)&&x.start_time<req.end_time&&x.end_time>req.start_time);
   const absent=liveAttendance.some(x=>x.staff_user_id===t.user_id&&x.attendance_date===req.duty_date);
   const onLeave=liveLeaves.some(x=>x.staff_user_id===t.user_id&&x.status==="approved"&&x.date_from<=req.duty_date&&x.date_to>=req.duty_date);
-  const schedule=livePeriods.filter(p=>p.teacher_user_id===t.user_id&&p.day===day).map(p=>"P"+p.period+" "+p.class_name+" "+p.subject).join("; ")||"No other published periods";\n  return {teacher:t,expertise,schedule,regularBusy,substitutionBusy,absent,onLeave,subjectMatch:expertise.includes(req.subject)};
+  const schedule=livePeriods.filter(p=>p.teacher_user_id===t.user_id&&p.day===day).map(p=>"P"+p.period+" "+p.class_name+" "+p.subject).join("; ")||"No other published periods";
+  return {teacher:t,expertise,schedule,regularBusy,substitutionBusy,absent,onLeave,subjectMatch:expertise.includes(req.subject)};
  }).filter(x=>!x.regularBusy&&!x.substitutionBusy&&!x.absent&&!x.onLeave).sort((a,b)=>Number(b.subjectMatch)-Number(a.subjectMatch)||a.teacher.full_name.localeCompare(b.teacher.full_name));
 }
 function liveRequirementPanel(){
