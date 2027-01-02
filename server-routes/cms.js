@@ -1,5 +1,5 @@
 const { send, sb, bearer, staff } = require("../lib/cbs");
-const EDITORS = ["super_admin","principal","vice_principal","admissions","office"];
+const EDITORS = ["super_admin","admissions"];
 module.exports = async function handler(req, res) {
   try {
     if (req.method === "GET") {
