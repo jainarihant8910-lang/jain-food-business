@@ -6,3 +6,46 @@
 .cms-sort-item.is-dragging{opacity:.45}
 .cms-sort-item.is-drop-target{border:2px dashed #b28c45!important;background:#fbf7ed;transform:translateY(2px)}
 @media(max-width:700px){.cms-sort-item{padding:14px}.cms-sort-item .toolbar button{min-height:38px}.cms-sort-item [data-cms-select]{text-align:left;line-height:1.5}}
+
+
+/* Refined school operations workspace */
+:root{--navy:#142f3d;--blue:#315d70;--teal:#477f78;--ink:#20313a;--muted:#71818a;--line:#e4e9e7;--bg:#f5f6f3;--white:#fff;--gold:#b99a5b;--shadow:0 2px 10px rgba(24,48,55,.035),0 14px 36px rgba(24,48,55,.035)}
+body{background:#f5f6f3;color:var(--ink);font-size:13px}
+.sidebar{background:#183541;padding:25px 17px 18px;width:264px}
+.brand{padding:0 9px 32px;gap:13px}.brand-mark{width:44px;height:44px;border-radius:50%;border:1px solid #c7b17b;color:#e6d4a8;background:#ffffff08;font-family:'DM Serif Display',Georgia,serif;font-size:15px;letter-spacing:0}
+.brand strong{font-size:13px;letter-spacing:-.15px}.brand small{font-size:9px;letter-spacing:1.35px}
+.side-label{font-size:9px;letter-spacing:1.9px;color:#91a5a8}
+nav{gap:5px}nav button{min-height:39px;padding:10px 12px;border-radius:7px;font-size:12px;color:#c1ced0;transition:background .18s ease,color .18s ease}
+nav button:hover{background:#ffffff12;color:#fff}nav button.active{background:#ffffff17;color:#fff;box-shadow:inset 2px 0 #c6ad76}
+.nav-icon{opacity:.88}
+.profile{border-color:#ffffff1b;padding:17px 8px}.avatar{background:#e8eeea;color:#294653}
+.demo-tag{border-color:#ffffff24;color:#b8c8c8;font-size:8px;letter-spacing:1.2px}
+.topbar{height:70px;padding:0 40px;background:#fff;border-color:#e8ece9}
+.crumb{font-size:11px}.top-actions{gap:16px}.session{background:#f4f6f3;border:1px solid #edf0eb;border-radius:5px;font-size:10px}
+.content{max-width:1540px;padding:37px 42px 32px}
+.welcome-row{margin-bottom:27px;align-items:flex-end}.eyebrow{font-size:9px;letter-spacing:1.7px;color:#56867d}
+h1{font-size:27px;letter-spacing:-1.05px;color:#1b3540;font-weight:700}
+.welcome-row p{font-size:12px;color:#7b898d;margin-top:7px}
+.primary,.secondary,.soft-btn{border-radius:5px;padding:10px 15px;font-size:11px;transition:background .15s ease,transform .15s ease}
+.primary{background:#234653}.primary:hover{background:#315f6b}
+.secondary{background:#edf2ef;color:#385a5d}
+.stat,.panel{border-radius:7px;border-color:#e7ebe7;box-shadow:var(--shadow)}
+.stats{gap:13px;margin-bottom:17px}.stat{padding:18px 19px;min-height:126px}
+.stat-head{font-size:9px;letter-spacing:.45px;text-transform:uppercase;color:#7d8b8d}
+.stat-icon{border-radius:7px;background:#eff3ef;color:#537a72}
+.stat strong{font-size:25px;letter-spacing:-.8px;color:#203f49;margin:12px 0 4px}
+.stat small{font-size:10px;color:#899594}
+.grid-two{gap:15px;margin-bottom:15px}.panel{padding:20px}
+.panel-head{margin-bottom:17px}.panel-head p{font-size:10px;color:#84908f}
+h2{font-size:14px;color:#25434b}h3{font-size:12px;color:#31515a}
+th{background:#f8f9f6;color:#84918e;font-size:8px;letter-spacing:.85px;padding:12px;border-color:#e9ede9}
+td{font-size:10px;padding:13px 12px;color:#4b5f62;border-color:#edf0ec}
+.person b{color:#29464d}.pill{font-size:9px;padding:5px 9px;border-radius:4px}
+.search,.filter,input,select,textarea{border-radius:5px;border-color:#e1e7e2;font-family:'DM Sans',sans-serif}
+.search{padding:10px 12px;font-size:11px}.toolbar{gap:8px}
+.module-card{border-radius:7px;border-color:#e5eae5;box-shadow:var(--shadow);transition:transform .18s ease,border-color .18s ease}
+.module-card:hover{transform:translateY(-2px);border-color:#b9cbc3}
+footer{border-top:1px solid #e5eae5;color:#83908d;font-size:10px;padding:18px 2px;margin-top:30px}
+footer span{color:#9aa49f}
+@media(max-width:1050px){.content{padding:28px 24px}.topbar{padding:0 24px}.sidebar{width:238px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.sidebar{width:270px}.content{padding:23px 15px}.topbar{height:60px;padding:0 15px}.welcome-row{align-items:flex-start;gap:15px;flex-direction:column}.welcome-row h1{font-size:23px}.top-actions{gap:9px}.session{display:none}.stats{gap:9px}.stat{padding:14px;min-height:112px}.stat strong{font-size:22px}.grid-two{grid-template-columns:1fr}.panel{padding:15px}.module-grid{grid-template-columns:1fr 1fr}}
