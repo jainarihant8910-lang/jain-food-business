@@ -1,5 +1,5 @@
 const { send, sb, staff, validText } = require("../lib/cbs");
-const managers=["super_admin","principal","vice_principal","timetable_admin_1"];
+const managers=["super_admin","vice_principal","timetable_admin_1"];
 const readers=[...managers,"timetable_admin_2","teacher"];
 module.exports=async function handler(req,res){
  try{
