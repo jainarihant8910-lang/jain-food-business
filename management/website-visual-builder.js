@@ -7,6 +7,22 @@
   const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const safeColor=value=>/^#[0-9a-f]{6}$/i.test(String(value||""))?value:"#ffffff";
   const read=()=>{try{const value=JSON.parse(localStorage.getItem(DKEY)||localStorage.getItem(PKEY)||"null");return Array.isArray(value)?value:[]}catch(e){return []}};
+  const field=id=>document.getElementById(id)?.value??"";
+  const fromEditor=id=>({
+    id,
+    name:field("cmsName")||field("cmsBrandName")||id,
+    page:field("cmsPage")||"home",
+    eyebrow:field("cmsEyebrow"),
+    title:field("cmsTitle")||field("cmsBrandName"),
+    body:field("cmsBody")||field("cmsTagline"),
+    button:field("cmsButton"),
+    background:field("cmsBackground"),
+    textColor:field("cmsTextColor"),
+    align:field("cmsAlign"),
+    padding:field("cmsPadding"),
+    titleSize:field("cmsTitleSize"),
+    imageUrl:field("cmsImage")
+  });
   let viewport="desktop",dragIndex=null;
   function selectedId(){
     const cards=[...document.querySelectorAll("[data-cms-drag]")];
@@ -16,9 +32,9 @@
   function render(){
     const host=document.getElementById("cbsVisualBuilder");if(!host)return;
     const items=read().sort((a,b)=>Number(a.order||0)-Number(b.order||0));
-    const id=selectedId(),section=items.find(x=>x.id===id)||items.find(x=>x.id!=="site-settings")||{};
+    const id=selectedId(),section=items.find(x=>x.id===id)||fromEditor(id);
     const elements=Array.isArray(section.elements)?section.elements:[];
-    const deviceWidth={desktop:"100%",tablet:"768px",mobile:"390px"}[viewport];
+    const deviceWidth={desktop:"100%",tablet:"768px",mobile:"390px"}[viewport];\n    const image= /^https:\\/\\//i.test(section.imageUrl||"") ? "background-image:url(&quot;"+esc(section.imageUrl)+"&quot;);" : "";
     const elementHtml=elements.map((e,i)=>{
       const width=Math.max(10,Math.min(100,Number(e.width)||100));
       let inner="";
@@ -32,7 +48,7 @@
     }).join("");
     host.innerHTML="<div class='vb-top'><div><h2>Visual page canvas</h2><p>Preview the selected section, select content directly, and drag blocks to reorder them.</p></div><div class='vb-devices' role='group' aria-label='Preview size'>"+
       ["desktop","tablet","mobile"].map(x=>"<button type='button' data-vb-device='"+x+"' class='"+(viewport===x?"active":"")+"'>"+({desktop:"Desktop",tablet:"Tablet",mobile:"Mobile"}[x])+"</button>").join("")+
-      "</div></div><div class='vb-stage'><div class='vb-page' style='width:"+deviceWidth+";max-width:100%;background:"+safeColor(section.background)+";color:"+safeColor(section.textColor||"#172b38")+";padding:"+Math.max(0,Math.min(220,Number(section.padding)||60))+"px 6%;text-align:"+(section.align==="center"?"center":"left")+"'>"+
+      "</div></div><div class='vb-stage'><div class='vb-page' style='width:"+deviceWidth+";max-width:100%;background:"+safeColor(section.background)+";"+image+"background-size:cover;background-position:center;color:"+safeColor(section.textColor||"#172b38")+";padding:"+Math.max(0,Math.min(220,Number(section.padding)||60))+"px 6%;text-align:"+(section.align==="center"?"center":"left")+"'>"+
       "<div class='vb-section-label'>"+esc(section.name||section.page||"Selected section")+"</div>"+
       (section.eyebrow?"<p class='vb-eyebrow'>"+esc(section.eyebrow)+"</p>":"")+
       (section.title?"<h2 style='font-size:clamp(22px,"+Math.max(20,Math.min(96,Number(section.titleSize)||42))+"px,6vw)'>"+esc(section.title)+"</h2>":"<h2 class='vb-empty'>Your section heading</h2>")+
