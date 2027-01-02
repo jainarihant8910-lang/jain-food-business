@@ -48,7 +48,7 @@
   }
   function bindLiveFeeActions(){
     document.querySelectorAll("[data-live-fee-pay]").forEach(b=>b.onclick=()=>livePaymentModal(b.dataset.liveFeePay));
-    document.querySelectorAll("[data-live-fee-history]").forEach(b=>b.onclick=()=>liveHistoryModal(b.dataset.liveFeeHistory));
+    document.querySelectorAll("[data-live-fee-history]").forEach(b=>b.onclick=()=>liveHistoryModal(b.dataset.liveFeeHistory));\n    document.querySelectorAll("[data-live-fee-print]").forEach(b=>b.onclick=()=>{const p=liveAccounts.flatMap(a=>(a.fee_payments||[]).map(x=>({a,p:x}))).find(x=>x.p.id===b.dataset.liveFeePrint);if(p)livePrintReceipt(p.a,p.p,liveStudent(p.a.student_id))});
   }
   function livePaymentModal(id){
     const a=liveAccounts.find(x=>x.id===id);if(!a)return;const s=liveStudent(a.student_id);
@@ -58,8 +58,16 @@
   }
   function liveHistoryModal(id){
     const a=liveAccounts.find(x=>x.id===id);if(!a)return;const s=liveStudent(a.student_id),payments=a.fee_payments||[];
-    document.body.insertAdjacentHTML("beforeend","<div class='modal-backdrop' id='feeModal'><div class='modal'><div class='modal-head'><h2>Payment history</h2><button class='close' id='feeClose'>✕</button></div><p><b>"+esc(s?.full_name||"Student")+"</b> · "+esc(a.title)+"</p><p>Net payable: "+money(liveTotal(a))+" · Paid: "+money(livePaid(a))+" · Balance: "+money(liveDue(a))+"</p><div class='table-wrap'><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody>"+(payments.map(p=>"<tr><td>"+esc((p.paid_at||"").slice(0,10))+"</td><td>"+money(p.amount)+"</td><td>"+esc(p.method)+"</td><td>"+esc(p.reference||"—")+"</td></tr>").join("")||"<tr><td colspan='4'>No payments recorded.</td></tr>")+"</tbody></table></div><div class='modal-actions'><button class='secondary' id='feeCancel'>Close</button></div></div></div>");
+    document.body.insertAdjacentHTML("beforeend","<div class='modal-backdrop' id='feeModal'><div class='modal'><div class='modal-head'><h2>Payment history</h2><button class='close' id='feeClose'>✕</button></div><p><b>"+esc(s?.full_name||"Student")+"</b> · "+esc(a.title)+"</p><p>Net payable: "+money(liveTotal(a))+" · Paid: "+money(livePaid(a))+" · Balance: "+money(liveDue(a))+"</p><div class='table-wrap'><table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Receipt</th></tr></thead><tbody>"+(payments.map(p=>"<tr><td>"+esc((p.paid_at||"").slice(0,10))+"</td><td>"+money(p.amount)+"</td><td>"+esc(p.method)+"</td><td>"+esc(p.reference||"—")+"</td><td><button class=\"link-btn\" data-live-fee-print=\""+esc(p.id)+"\">3-copy PDF / Print</button></td></tr>").join("")||"<tr><td colspan='4'>No payments recorded.</td></tr>")+"</tbody></table></div><div class='modal-actions'><button class='secondary' id='feeCancel'>Close</button></div></div></div>");
     const close=()=>document.getElementById("feeModal")?.remove();document.getElementById("feeClose").onclick=document.getElementById("feeCancel").onclick=close;
+  }
+  function livePrintReceipt(a,p,s){
+    const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print the three-copy bank receipt.");return}
+    const receipt="CBS-FR-"+String(p.id||"").replace(/[^a-z0-9]/gi,"").toUpperCase();
+    const details="<div class='meta'><b>Receipt No:</b> "+esc(receipt)+" &nbsp; <b>Date:</b> "+esc((p.paid_at||"").slice(0,10))+"</div><div class='meta'><b>Student:</b> "+esc(s?.full_name||"Student")+" &nbsp; <b>Admission No:</b> "+esc(s?.admission_number||"—")+" &nbsp; <b>Class:</b> "+esc(s?.class_name||"—")+"</div><div class='meta'><b>Fee:</b> "+esc(a.title)+"</div><table><tr><th>Amount received</th><td>"+money(p.amount)+"</td></tr><tr><th>Payment mode</th><td>"+esc(p.method)+"</td></tr><tr><th>Bank / UPI reference</th><td>"+esc(p.reference||"—")+"</td></tr></table><div class='sign'><span>Parent / Depositor</span><span>Authorised school signatory</span></div>";
+    const copy=(label)=>"<section class='copy'><div class='school'>CBS PUBLIC SCHOOL · DAYALBAGH, AGRA</div><h2>FEE DEPOSIT RECEIPT <small>"+label+"</small></h2>"+details+"</section>";
+    w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>"+esc(receipt)+" · Three-copy fee receipt</title><style>@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#172b3b;margin:0}.copy{height:64.6mm;padding:3mm 5mm;border-bottom:1px dashed #657786;page-break-inside:avoid;overflow:hidden}.copy:last-child{border:0}.school{text-align:center;font-weight:700;letter-spacing:1.2px;font-size:12px}h2{text-align:center;font-size:14px;margin:5px 0 7px}h2 small{font-size:10px;border:1px solid #567;padding:2px 8px;margin-left:12px}.meta{margin:4px 0}table{width:100%;border-collapse:collapse;margin:5px 0}th,td{border:1px solid #8795a1;padding:4px;text-align:left}.sign{display:flex;justify-content:space-between;margin-top:8px;padding:0 10px}.sign span{border-top:1px solid #657786;padding-top:4px;width:30%;text-align:center}.copy{break-inside:avoid}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>"+copy("PARENT COPY")+copy("SCHOOL COPY")+copy("BANK COPY")+"<script>window.onload=()=>window.print()<\\/script></body></html>");
+    w.document.close();
   }
   function bindLiveFees(){
     document.getElementById("feeCreate")?.addEventListener("click",async()=>{
