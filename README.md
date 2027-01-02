@@ -67,7 +67,7 @@ Before production use, the school must authorise the project and provide an appr
 - Student API and database schema with Row Level Security.
 - Setup instructions: [BACKEND_SETUP.md](BACKEND_SETUP.md).
 
-The backend is **not live yet**: a school-owned Supabase project, Vercel deployment and environment variables must be configured. Most existing school management modules remain browser-local prototypes and are being migrated in phases. Do not enter real school data until school authorisation and security review.
+The Supabase backend and Vercel environment are connected. Staff authentication and several core workflows use server-backed APIs and PostgreSQL Row Level Security. However, this is **not yet approved for school-wide production use**: multiple legacy modules remain browser-local or partially implemented, authenticated end-to-end testing is incomplete, public-form abuse controls and operational monitoring/backups need completion, and the school must approve all content, roles, policies and data handling. Use dummy data until formal approval and the launch checklist are complete.
 
 
 ### Additional backend workflows
